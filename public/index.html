@@ -1,0 +1,3369 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muse X Neura · NEURA</title>
+<link rel="icon" href="/assets/meow-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* NEURA identity: dark base #06070b, single gold accent, serif wordmark,
+     mono micro labels, orbit motif, editorial panel numbering.
+     Dials: ENERGY 2 / RHYTHM 2 / MOTION 2 (smooth fades, no loops).
+     Mobile is a designed state: chips scroll sideways, monitor folds,
+     workspace frame gets a real dvh height instead of a flex squeeze.
+     Round 4: launcher hub for several AI services. The orbit emblem
+     per service is the identity motif repeated at small scale; Muse
+     keeps the lead card because it is the only service with account
+     management and a monitor (hierarchy reason, R-14). */
+  :root {
+    /* Tokens aligned with anif-jajal.eu.cc NEURA (assets/style.css):
+       same bg/ink/gold, white-alpha lines, same ease curve. */
+    --bg: #06070b;
+    --panel: rgba(11,13,20,.92);
+    --tile: #0a0c13;
+    --line: rgba(255,255,255,.10);
+    --line-2: rgba(255,255,255,.07);
+    --gold: #d8b878;
+    --gold-hi: #f5e0b0;
+    --ink: #f2f0ea;
+    --mut: #8d93a6;
+    --dim: #7d8396;
+    --danger: #c25e4e;
+    --ease: cubic-bezier(.2,.8,.2,1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Inter, system-ui, sans-serif;
+    background: var(--bg); color: var(--ink);
+    min-height: 100dvh; position: relative;
+    overflow-x: hidden;
+  }
+  [hidden] { display: none !important; }
+  button { cursor: pointer; font-family: inherit; }
+  button:disabled { cursor: not-allowed; opacity: .45; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  ::selection { background: var(--gold); color: #08090d; }
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #2a2d39; border-radius: 9px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+  /* One soft gold glow at the top: hierarchy, not decoration. */
+  .bg {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background: radial-gradient(700px 320px at 50% -120px, rgba(216,184,120,.13), transparent 70%);
+  }
+  /* Orbit motif from the NEURA proxy page, static so it stays calm
+     and light on weak phones. */
+  .orbit {
+    position: fixed; top: -190px; right: -190px; width: 480px; height: 480px;
+    border: 1px solid rgba(216,184,120,.10); border-radius: 50%;
+    pointer-events: none; z-index: 0;
+  }
+  .orbit::before {
+    content: ""; position: absolute; top: 50%; left: -4px;
+    width: 7px; height: 7px; border-radius: 50%; background: var(--gold);
+  }
+  .orbit.two {
+    top: -110px; right: -110px; width: 320px; height: 320px;
+    border-color: rgba(216,184,120,.07);
+  }
+  .orbit.two::before { width: 5px; height: 5px; background: var(--gold-hi); top: auto; bottom: 18%; left: auto; right: 6%; }
+
+  header {
+    position: relative; z-index: 1;
+    display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap;
+    padding: 16px 18px 8px;
+    max-width: 1180px; width: 100%; margin: 0 auto;
+  }
+  .brand { display: flex; align-items: baseline; gap: 12px; min-width: 0; flex-wrap: wrap; }
+  .brand h1 {
+    font-family: "Cormorant Garamond", serif; font-weight: 600;
+    font-size: clamp(26px, 6vw, 34px); letter-spacing: .06em; color: var(--gold-hi); line-height: 1;
+    white-space: nowrap;
+  }
+  .brand-logo { width: 30px; height: 30px; flex: 0 0 auto; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-family: "JetBrains Mono", monospace; font-size: 10px;
+    letter-spacing: .3em; color: var(--gold); white-space: nowrap;
+  }
+  .kicker::before { content: ""; width: 34px; height: 1px; background: var(--gold); flex: 0 0 auto; }
+  .engine {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 8px;
+    font-family: "JetBrains Mono", monospace; font-size: 11px; color: var(--mut);
+    border: 1px solid rgba(216,184,120,.3); border-radius: 999px; padding: 7px 12px;
+    background: rgba(11,13,20,.8); white-space: nowrap;
+  }
+  .engine .dot { width: 8px; height: 8px; border-radius: 50%; background: #6f6a5c; flex: 0 0 auto; }
+  .engine.ok .dot { background: var(--gold); }
+  .engine.err .dot { background: var(--danger); }
+
+  main {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 6px 18px 14px; max-width: 1180px; width: 100%; margin: 0 auto;
+  }
+  #viewMuse { display: flex; flex-direction: column; gap: 12px; }
+  .panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 16px;
+    animation: rise .45s ease both;
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .panel-head {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .panel h2 {
+    font-family: "JetBrains Mono", monospace; font-size: 11px; font-weight: 500;
+    letter-spacing: .24em; color: var(--gold);
+  }
+  .panel h2 .p-num { color: var(--gold-hi); }
+  .panel h2 .p-sep { color: var(--dim); }
+
+  /* ---------- Launcher (round 4, emblems round 7) ----------
+     One decision on this screen: which service to open. The hero
+     carries the NEURA identity (generated ornament image at
+     low opacity, generated cat illustration animated by Lottie
+     image layers with a static illustration fallback); cards below
+     are the destinations. Muse is the lead card because it alone
+     has accounts and a monitor. */
+  .launch-hero {
+    position: relative; overflow: hidden; text-align: center;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 26px 18px 20px;
+    animation: rise .45s ease both;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; opacity: .45; pointer-events: none;
+  }
+  .hero-inner { position: relative; }
+  /* Round 7: hero emblem is a generated illustration (NEURA cat)
+     animated by Lottie image layers (bob, tilt, squash, blink via
+     open/closed image swap). The square art has a solid dark
+     background, so the slot is a rounded medallion with a gold
+     hairline: the edge reads as a deliberate frame against the
+     hero ornament instead of a pasted square. Fallback = static
+     open-eyes illustration if the player fails. */
+  .hero-emblem {
+    position: relative; width: 132px; height: 132px; margin: 0 auto 8px;
+    border-radius: 24px; overflow: hidden;
+    border: 1px solid rgba(216,184,120,.25);
+  }
+  .hero-emblem img, .hero-emblem canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    transition: opacity .4s var(--ease);
+  }
+  .hero-emblem.lottie-on img { opacity: 0; }
+  .launch-title {
+    font-family: "Cormorant Garamond", serif; font-weight: 600;
+    font-size: clamp(30px, 7vw, 42px); line-height: 1.1; color: var(--gold-hi);
+  }
+  .launch-sub {
+    color: var(--mut); font-size: 14px; line-height: 1.65;
+    max-width: 480px; margin: 8px auto 0;
+  }
+  .anim-toggle {
+    margin-top: 14px; display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px; padding: 8px 14px; border-radius: 9px;
+    font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .08em;
+    background: #12131c; color: #cfc7b4; border: 1px solid rgba(255,255,255,.12);
+    transition: border-color .2s var(--ease), color .2s var(--ease);
+  }
+  .anim-toggle:hover { border-color: rgba(216,184,120,.55); color: var(--gold-hi); }
+  .anim-toggle svg { width: 14px; height: 14px; }
+
+  .svc-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+  @media (min-width: 560px) {
+    .svc-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 900px) {
+    .svc-card.lead { grid-column: 1 / -1; }
+  }
+  .svc-card {
+    display: flex; align-items: center; gap: 14px; width: 100%; min-width: 0;
+    text-align: left; color: var(--ink);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px; min-height: 88px;
+    transition: transform .25s var(--ease), border-color .25s var(--ease);
+  }
+  button.svc-card:hover { transform: translateY(-2px); border-color: rgba(216,184,120,.5); }
+  button.svc-card:active { transform: translateY(0); }
+  .svc-emblem { width: 56px; height: 56px; flex: 0 0 auto; }
+  /* Round 5: service emblems are the real brand marks as Lottie
+     vector animation (logo shape converted to Lottie vertices,
+     idle motion inside the file). Each slot holds the static SVG
+     logo as fallback; the canvas fades in only after the player
+     proves it rendered a frame, so a failed player never leaves
+     an empty box. GSAP no longer moves emblems or the mascot. */
+  .emblem-slot { position: relative; width: 56px; height: 56px; flex: 0 0 auto; }
+  .emblem-slot svg, .emblem-slot canvas,
+  .mascot-slot img, .mascot-slot canvas,
+  .mark-slot svg, .mark-slot canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    transition: opacity .4s var(--ease);
+  }
+  .emblem-slot.lottie-on svg, .mascot-slot.lottie-on img, .mark-slot.lottie-on svg { opacity: 0; }
+  .mascot-slot {
+    position: relative; width: 84px; height: 84px; flex: 0 0 auto;
+    border-radius: 12px; overflow: hidden;
+    border: 1px solid rgba(216,184,120,.25);
+  }
+  .mascot-img { object-fit: cover; }
+  .svc-name-row { display: flex; align-items: center; gap: 8px; }
+  .mark-slot { position: relative; width: 26px; height: 26px; flex: 0 0 auto; }
+  .svc-text { min-width: 0; flex: 1; }
+  .svc-name {
+    font-family: "Cormorant Garamond", serif; font-weight: 600;
+    font-size: 22px; line-height: 1.1; color: var(--gold-hi);
+  }
+  .svc-tag {
+    font-family: "JetBrains Mono", monospace; font-size: 10px;
+    letter-spacing: .18em; color: var(--mut); margin-top: 4px;
+  }
+  .svc-desc { font-size: 13px; color: var(--mut); line-height: 1.55; margin-top: 6px; }
+  .svc-last {
+    font-family: "JetBrains Mono", monospace; font-size: 9px;
+    letter-spacing: .2em; color: var(--gold); margin-top: 7px;
+  }
+  /* Emblem satellites orbit slowly: the NEURA identity motif at card
+     scale. Rotation is slow (26s+) and stops under reduced motion
+     or the pause toggle. */
+  .emblem-rot {
+    transform-box: view-box; transform-origin: center;
+    animation: emblemSpin 28s linear infinite;
+  }
+  .emblem-rot.rev { animation-direction: reverse; }
+  @keyframes emblemSpin { to { transform: rotate(360deg); } }
+  body.anim-paused .emblem-rot { animation-play-state: paused; }
+
+  .bebas-form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .bebas-label {
+    flex-basis: 100%; font-family: "JetBrains Mono", monospace; font-size: 10px;
+    letter-spacing: .2em; color: var(--mut);
+  }
+  .bebas-form input {
+    flex: 1; min-width: 180px; padding: 12px 14px; border-radius: 11px;
+    border: 1px solid rgba(216,184,120,.3); background: var(--bg);
+    color: var(--ink); font-size: 14px; font-family: "JetBrains Mono", monospace;
+  }
+  .bebas-form input:focus { outline: none; border-color: var(--gold); }
+  .bebas-form input[aria-invalid="true"] { border-color: var(--danger); }
+  .bebas-form button {
+    min-height: 44px; padding: 10px 20px; border-radius: 11px;
+    font-size: 14px; font-weight: 600;
+    background: var(--gold); color: #14100a; border: 1px solid var(--gold);
+    transition: filter .2s var(--ease);
+  }
+  .bebas-form button:hover { filter: brightness(1.08); }
+  .bebas-hint { font-size: 12.5px; color: #e5a294; margin-top: 8px; min-height: 1.4em; }
+  .launch-note {
+    font-size: 12.5px; line-height: 1.6; color: var(--dim);
+    text-align: center; margin-top: 14px; padding: 0 8px;
+  }
+
+  /* Back bar shared by both workspace views. */
+  .back-bar { display: flex; }
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+    padding: 8px 14px; border-radius: 9px;
+    font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .08em;
+    background: #12131c; color: #cfc7b4; border: 1px solid rgba(255,255,255,.12);
+    transition: border-color .2s var(--ease), color .2s var(--ease);
+  }
+  .back-btn:hover { border-color: rgba(216,184,120,.55); color: var(--gold-hi); }
+  .back-btn svg { width: 15px; height: 15px; }
+  .svc-head-name {
+    font-family: "Cormorant Garamond", serif; font-weight: 600;
+    font-size: 22px; line-height: 1.1; color: var(--gold-hi);
+  }
+
+  /* Accounts: one sideways-scrolling chip row on phones so the
+     workspace stays close to the fold. */
+  .chips {
+    display: flex; gap: 8px; align-items: center;
+    overflow-x: auto; padding: 2px 2px 8px;
+    -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; flex: 0 0 auto;
+    padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 500;
+    background: #12131c; color: var(--ink); border: 1px solid rgba(255,255,255,.12);
+    transition: border-color .25s ease, background .25s ease;
+  }
+  .chip:hover { border-color: rgba(216,184,120,.55); }
+  .chip[aria-pressed="true"] { border-color: var(--gold); background: #1a1710; color: var(--gold-hi); }
+  .chip .swatch { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+  .chip-add {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 44px; flex: 0 0 auto;
+    padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600;
+    background: var(--gold); color: #14100a; border: 1px solid var(--gold);
+    transition: filter .2s ease;
+  }
+  .chip-add:hover { filter: brightness(1.08); }
+  .chip-add svg { width: 16px; height: 16px; }
+  .acct-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+  .mini {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+    padding: 8px 14px; border-radius: 9px; font-size: 13px;
+    background: #12131c; color: #cfc7b4; border: 1px solid rgba(255,255,255,.12);
+    transition: border-color .2s ease, color .2s ease;
+  }
+  .mini:hover { border-color: rgba(216,184,120,.55); color: var(--gold-hi); }
+  .mini svg { width: 15px; height: 15px; }
+  .mini.danger:hover { border-color: var(--danger); color: #e5a294; }
+  .empty-note { color: var(--mut); font-size: 14px; line-height: 1.6; }
+
+  .fold-btn {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
+    min-height: 44px; padding: 8px 12px; border-radius: 9px;
+    font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .08em;
+    background: #12131c; color: #cfc7b4; border: 1px solid rgba(255,255,255,.12);
+    transition: border-color .2s ease, color .2s ease;
+  }
+  .fold-btn:hover { border-color: rgba(216,184,120,.55); color: var(--gold-hi); }
+  .fold-btn svg { width: 15px; height: 15px; transition: transform .25s ease; }
+  .fold-btn[aria-expanded="false"] svg { transform: rotate(-90deg); }
+
+  /* Monitor: weekly quota leads (wide tile), four supporting metrics.
+     Label boxes reserve two lines so values align even when a label wraps. */
+  .monitor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; animation: rise .3s ease both; }
+  .tile {
+    background: var(--tile); border: 1px solid var(--line-2); border-radius: 11px;
+    padding: 10px 12px; min-width: 0;
+    display: flex; flex-direction: column;
+  }
+  .tile.lead { grid-column: 1 / -1; }
+  .tile .t-label {
+    font-family: "JetBrains Mono", monospace; font-size: 10px;
+    letter-spacing: .16em; color: var(--mut); margin-bottom: 6px;
+    line-height: 1.35; min-height: calc(1.35em * 2);
+  }
+  .tile.lead .t-label { min-height: 0; }
+  .tile .t-value {
+    font-family: "JetBrains Mono", monospace; font-size: 20px; color: var(--gold-hi);
+    line-height: 1.1;
+  }
+  .tile .t-sub { font-size: 12px; color: var(--dim); margin-top: 4px; line-height: 1.5; }
+  .mon-state {
+    font-family: "JetBrains Mono", monospace; font-size: 11px;
+    letter-spacing: .06em; color: var(--mut); white-space: nowrap;
+  }
+  .mon-refresh { margin-left: auto; }
+  .mon-refresh + .fold-btn { margin-left: 0; }
+  .track { height: 6px; border-radius: 3px; background: rgba(255,255,255,.08); margin-top: 10px; overflow: hidden; }
+  .track i { display: block; height: 100%; width: 0; background: var(--gold); border-radius: 3px; }
+  @media (min-width: 760px) {
+    .monitor-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .tile { padding: 12px 14px; }
+    .tile .t-value { font-size: 22px; }
+  }
+
+  /* Workspace: the frame is the point of the page, so it gets a real
+     height per breakpoint instead of whatever the flex column leaves. */
+  .workspace { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+  .ws-head {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 12px 14px 0;
+  }
+  .ws-addr {
+    margin-left: auto; font-family: "JetBrains Mono", monospace;
+    font-size: 12px; color: var(--mut); white-space: nowrap;
+  }
+  .ws-bar {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    padding: 8px 10px; border-bottom: 1px solid var(--line-2); background: #0b0c12;
+  }
+  .ws-bar button {
+    width: 44px; height: 44px; flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #12131c; color: var(--gold);
+    border: 1px solid rgba(216,184,120,.35); border-radius: 9px;
+    transition: border-color .2s ease;
+  }
+  .ws-bar button:hover { border-color: var(--gold); }
+  .ws-bar button svg { width: 18px; height: 18px; }
+  .ws-note {
+    padding: 10px 14px; font-size: 12.5px; line-height: 1.6; color: var(--mut);
+    background: var(--tile); border-bottom: 1px solid var(--line-2);
+  }
+  .ws-note strong { color: var(--gold-hi); font-weight: 600; }
+  .ws-frame { width: 100%; height: 58dvh; border: 0; background: #fff; display: block; }
+  @media (min-width: 760px) {
+    .ws-frame { height: max(480px, calc(100dvh - 360px)); }
+  }
+  .ws-status {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 8px 14px; font-size: 12.5px; color: var(--mut); background: #0b0c12;
+    border-top: 1px solid var(--line-2);
+  }
+  .ws-status .retry {
+    min-height: 44px; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+    background: var(--gold); color: #14100a; border: 0;
+  }
+  /* Fase 5: tombol layar penuh di ws-bar. Ikon + label mono supaya
+     maksudnya terbaca sekilas di HP; keadaan tertekan memakai emas
+     yang sama dengan aksen NEURA lain. */
+  .ws-bar button.fs-btn {
+    width: auto; padding: 0 12px; gap: 8px;
+    font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .08em;
+  }
+  .ws-bar button.fs-btn svg { width: 16px; height: 16px; }
+  .ws-bar button.fs-btn[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-hi); }
+  /* Di layar penuh panel workspace mengisi layar dan frame mengambil
+     sisa tinggi (flex), bukan tinggi dvh tetap. */
+  .workspace:fullscreen, .workspace:-webkit-full-screen { background: var(--bg); }
+  .workspace:fullscreen #museFrames, .workspace:-webkit-full-screen #museFrames {
+    flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0;
+  }
+  .workspace:fullscreen .ws-frame, .workspace:-webkit-full-screen .ws-frame {
+    flex: 1 1 auto; height: auto; min-height: 0;
+  }
+  /* Toggle mode ringan berbagi gaya tombol jeda animasi; keadaan
+     aktif ditandai border + teks emas. */
+  .anim-toggle[aria-pressed="true"] { border-color: rgba(216,184,120,.55); color: var(--gold-hi); }
+  .lite-toggle { margin-left: 8px; }
+
+  footer {
+    position: relative; z-index: 1; padding: 6px 18px 20px; text-align: center;
+  }
+  footer .wordmark {
+    font-family: "Cormorant Garamond", serif; letter-spacing: .35em;
+    font-size: 15px; color: var(--gold); margin-bottom: 6px;
+  }
+  footer .foot-line {
+    font-family: "JetBrains Mono", monospace; font-size: 10px;
+    letter-spacing: .18em; color: var(--dim);
+  }
+
+  /* NEURA modal: replaces native prompt/confirm so account actions
+     stay inside the NEURA visual language. The shadow marks the one
+     surface elevated above the page (R-12); gold is reserved for the
+     primary action; motion is a short fade/slide (MOTION 2). */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(4,5,10,.72);
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px;
+    opacity: 0; transition: opacity .2s var(--ease);
+  }
+  .modal-overlay.open { opacity: 1; }
+  .modal-card {
+    width: 100%; max-width: 420px;
+    background: var(--panel); border: 1px solid rgba(216,184,120,.28);
+    border-radius: 16px; padding: 24px 22px 20px;
+    box-shadow: 0 24px 70px rgba(0,0,0,.55);
+    opacity: 0; transform: translateY(10px) scale(.98);
+    transition: opacity .25s var(--ease), transform .25s var(--ease);
+  }
+  .modal-overlay.open .modal-card { opacity: 1; transform: none; }
+  .modal-kicker {
+    display: flex; align-items: center; gap: 12px;
+    font-family: "JetBrains Mono", monospace; font-size: 10px;
+    letter-spacing: .3em; color: var(--gold); margin-bottom: 8px;
+  }
+  .modal-kicker::before { content: ""; width: 26px; height: 1px; background: var(--gold); flex: 0 0 auto; }
+  .modal-title {
+    font-family: "Cormorant Garamond", serif; font-weight: 600;
+    font-size: 26px; line-height: 1.15; color: var(--gold-hi); margin-bottom: 14px;
+  }
+  .modal-msg { font-size: 14px; line-height: 1.65; color: var(--mut); margin-bottom: 4px; }
+  .modal-msg strong { color: var(--ink); font-weight: 600; }
+  .modal-label {
+    display: block; font-family: "JetBrains Mono", monospace; font-size: 10px;
+    letter-spacing: .2em; color: var(--mut); margin-bottom: 8px;
+  }
+  .modal-input {
+    width: 100%; padding: 13px 15px; border-radius: 11px;
+    border: 1px solid rgba(216,184,120,.3); background: var(--bg);
+    color: var(--ink); font-size: 15px; font-family: inherit;
+  }
+  .modal-input:focus { outline: none; border-color: var(--gold); }
+  .modal-input[aria-invalid="true"] { border-color: var(--danger); }
+  .modal-hint { font-size: 12.5px; color: #e5a294; margin-top: 8px; min-height: 1.4em; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+  .modal-btn {
+    min-height: 44px; padding: 10px 20px; border-radius: 11px; font-size: 14px; font-weight: 600;
+    transition: filter .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease);
+  }
+  .modal-btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .modal-btn.ghost:hover { border-color: var(--gold); color: var(--gold-hi); }
+  .modal-btn.primary { background: var(--gold); color: #14100a; border: 1px solid var(--gold); }
+  .modal-btn.primary:hover { filter: brightness(1.08); }
+  .modal-btn.danger { background: var(--danger); color: #1a0d0a; border: 1px solid var(--danger); }
+  .modal-btn.danger:hover { filter: brightness(1.08); }
+  body.modal-open { overflow: hidden; }
+
+  /* Fase 3: layar auth loker. Satu kartu, tiga langkah berurutan,
+     bahasa visual yang sama dengan modal NEURA. */
+  .auth-overlay {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(4,5,10,.88);
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px; overflow-y: auto;
+  }
+  .auth-card {
+    width: 100%; max-width: 440px;
+    background: var(--panel); border: 1px solid rgba(216,184,120,.28);
+    border-radius: 16px; padding: 24px 22px 20px;
+    box-shadow: 0 24px 70px rgba(0,0,0,.55);
+    animation: rise .35s var(--ease) both;
+  }
+  .auth-steps {
+    display: flex; gap: 8px; list-style: none; margin: 4px 0 16px;
+  }
+  .auth-steps li {
+    flex: 1; text-align: center; padding: 8px 4px; border-radius: 9px;
+    font-family: "JetBrains Mono", monospace; font-size: 10px; letter-spacing: .14em;
+    color: var(--dim); border: 1px solid var(--line-2); background: var(--tile);
+    transition: color .25s var(--ease), border-color .25s var(--ease);
+  }
+  .auth-steps li.on { color: var(--gold-hi); border-color: rgba(216,184,120,.55); }
+  .auth-step { animation: rise .3s var(--ease) both; }
+  .auth-note { font-size: 13.5px; line-height: 1.65; color: var(--mut); margin-bottom: 14px; }
+  .auth-wide { width: 100%; }
+  .auth-code {
+    font-family: "JetBrains Mono", monospace; font-size: 22px; letter-spacing: .35em;
+    text-align: center;
+  }
+  .auth-info { font-size: 12.5px; color: var(--gold); margin-top: 10px; min-height: 1.4em; line-height: 1.5; }
+  body.auth-open { overflow: hidden; }
+  .lock-btn {
+    display: inline-flex; align-items: center; gap: 7px; min-height: 44px;
+    padding: 8px 14px; border-radius: 999px;
+    font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .08em;
+    background: #12131c; color: #cfc7b4; border: 1px solid rgba(255,255,255,.12);
+    transition: border-color .2s var(--ease), color .2s var(--ease);
+  }
+  .lock-btn:hover { border-color: rgba(216,184,120,.55); color: var(--gold-hi); }
+  .lock-btn svg { width: 14px; height: 14px; }
+  @media (prefers-reduced-motion: reduce) {
+    .auth-card, .auth-step { animation: none; }
+  }
+
+  @media (max-width: 520px) {
+    header, main { padding-left: 14px; padding-right: 14px; }
+    .panel { padding: 12px 12px; }
+    .workspace { padding: 0; }
+    .engine { font-size: 10px; padding: 6px 10px; }
+    .kicker { display: none; }
+    .launch-hero { padding: 20px 14px 16px; }
+    .svc-card { padding: 14px; }
+    .mascot-slot { width: 72px; height: 72px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .panel, .monitor-grid, .launch-hero { animation: none; }
+    .emblem-rot { animation: none; }
+    * { transition: none !important; }
+  }
+.workspace:fullscreen .ws-head,.workspace:fullscreen .ws-note,.workspace:fullscreen .ws-status,.workspace:-webkit-full-screen .ws-head,.workspace:-webkit-full-screen .ws-note,.workspace:-webkit-full-screen .ws-status{display:none!important}
+.workspace:fullscreen .ws-bar,.workspace:-webkit-full-screen .ws-bar{position:fixed;top:10px;right:10px;z-index:99;background:transparent;border:0;padding:0;margin:0}
+.workspace:fullscreen .ws-bar button:not(.fs-btn),.workspace:-webkit-full-screen .ws-bar button:not(.fs-btn){display:none!important}
+.workspace:fullscreen .ws-bar .fs-btn,.workspace:-webkit-full-screen .ws-bar .fs-btn{opacity:.35;background:rgba(10,10,16,.7);backdrop-filter:blur(8px)}
+.workspace:fullscreen .ws-bar .fs-btn:hover,.workspace:-webkit-full-screen .ws-bar .fs-btn:hover{opacity:1}
+.workspace:fullscreen,.workspace:-webkit-full-screen{padding:0!important;margin:0!important;border:0!important;border-radius:0!important}
+.workspace:fullscreen .ws-bar,.workspace:-webkit-full-screen .ws-bar{top:auto;bottom:14px;right:14px}
+.workspace:fullscreen .ws-bar .fs-btn span,.workspace:-webkit-full-screen .ws-bar .fs-btn span{display:none}
+.workspace:fullscreen .ws-bar .fs-btn,.workspace:-webkit-full-screen .ws-bar .fs-btn{opacity:.18;padding:8px;border-radius:999px}
+.workspace:fullscreen .ws-bar .fs-btn:hover,.workspace:-webkit-full-screen .ws-bar .fs-btn:hover{opacity:1}
+.workspace:fullscreen .ws-bar,.workspace:-webkit-full-screen .ws-bar{top:12px;bottom:auto;right:104px}
+
+/* --- Mode simple (14 Des 2026): halaman hub diringkas --- */
+.bg,.orbit,.hero-bg,.hero-emblem,.mascot-slot,.kicker,.launch-sub,.launch-note,.svc-tag,.svc-desc,.ws-note,footer{display:none!important}
+.launch-hero{padding:18px 0 6px!important;background:none!important;border:0!important;min-height:0!important}
+.launch-title{font-size:22px!important;margin:0!important}
+.anim-toggle{display:none!important}
+.svc-grid{gap:10px!important}
+.svc-card{padding:16px!important;min-height:0!important}
+.svc-name{font-size:17px!important}
+.emblem-slot{width:34px!important;height:34px!important}
+.emblem-slot canvas{display:none!important}
+.panel{padding:14px!important}
+.p-num,.p-sep{display:none!important}
+header{padding:12px 16px!important}
+main{max-width:880px!important;margin:0 auto!important;padding:0 16px 24px!important}
+
+/* --- Simple tapi premium --- */
+body{background:radial-gradient(1200px 600px at 50% -10%,#1a1c2e 0%,#0b0c14 55%)!important}
+header{backdrop-filter:blur(14px);border-bottom:1px solid rgba(216,184,120,.14)!important}
+header h1{font-size:17px!important;letter-spacing:.14em!important;font-weight:600!important}
+.launch-title{font-size:26px!important;font-weight:600!important;letter-spacing:.02em!important}
+.svc-card{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02))!important;border:1px solid rgba(216,184,120,.16)!important;border-radius:18px!important;transition:transform .25s ease,border-color .25s ease,background .25s ease!important}
+.svc-card:hover{transform:translateY(-2px);border-color:rgba(216,184,120,.45)!important;background:linear-gradient(160deg,rgba(216,184,120,.10),rgba(255,255,255,.02))!important}
+.svc-card.lead{border-color:rgba(216,184,120,.4)!important}
+.svc-name{letter-spacing:.01em!important;font-weight:600!important}
+.svc-last{color:#d8b878!important;font-size:10px!important;letter-spacing:.18em!important}
+.panel{background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.015))!important;border:1px solid rgba(216,184,120,.14)!important;border-radius:18px!important}
+.panel h2{font-size:13px!important;letter-spacing:.22em!important;font-weight:600!important;color:#e8dcc0!important}
+.lock-btn,.back-btn{border-radius:999px!important;border:1px solid rgba(216,184,120,.25)!important;background:rgba(255,255,255,.04)!important}
+.engine{font-size:12px!important;opacity:.85}
+
+.emblem-slot svg{width:30px!important;height:30px!important;display:block!important;opacity:1!important;visibility:visible!important}
+.svc-card[data-service="bebas"]{grid-column:1/-1!important}
+.svc-grid{align-content:start}
+.mark-slot svg{width:30px!important;height:30px!important}
+.mark-slot canvas{display:none!important}
+
+/* --- Muse AI simple premium --- */
+#viewMuse .panel{margin-bottom:12px!important}
+.chips{gap:8px!important}
+.chips button,.chip{border-radius:999px!important;padding:9px 16px!important;border:1px solid rgba(216,184,120,.22)!important;background:rgba(255,255,255,.04)!important;font-size:14px!important;transition:all .2s ease!important}
+.chips button:hover,.chip:hover{border-color:rgba(216,184,120,.5)!important}
+.chips button[aria-pressed="true"],.chip.active,.chip[aria-pressed="true"]{background:linear-gradient(160deg,rgba(216,184,120,.22),rgba(216,184,120,.08))!important;border-color:#d8b878!important;color:#f5e0b0!important}
+.mini,.fold-btn{border-radius:999px!important;padding:6px 12px!important;font-size:12px!important;background:transparent!important;border:1px solid rgba(255,255,255,.14)!important;opacity:.8}
+.mini:hover,.fold-btn:hover{opacity:1;border-color:rgba(216,184,120,.45)!important}
+.monitor-grid{gap:10px!important}
+.tile{background:rgba(255,255,255,.03)!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:14px!important;padding:14px!important}
+.t-label{font-size:10px!important;letter-spacing:.2em!important;opacity:.55}
+.t-value{font-size:20px!important;font-weight:600!important;color:#f0e6cf!important}
+.t-sub{font-size:12px!important;opacity:.55}
+.mon-state{font-size:12px!important;opacity:.6}
+.ws-bar button{border-radius:999px!important}
+.ws-addr{opacity:.5;font-size:12px!important}
+.back-bar{margin-bottom:12px!important}
+
+.chips{flex-wrap:wrap!important;overflow:visible!important}
+.panel-head{flex-wrap:wrap!important;gap:8px!important;align-items:center!important}
+.mini,.fold-btn{width:auto!important;flex:0 0 auto!important}
+.back-btn{width:auto!important}
+.ws-status{font-size:12px!important;opacity:.6}
+
+/* --- Layout pill akun tengah + workspace + monitor bawah --- */
+#viewMuse{display:flex!important;flex-direction:column!important;gap:12px!important}
+#viewMuse .back-bar{order:0}
+#viewMuse .panel[aria-labelledby="acctTitle"]{order:1;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+#viewMuse .panel.workspace{order:2}
+#viewMuse .panel[aria-labelledby="monTitle"]{order:3}
+#viewMuse .panel[aria-labelledby="acctTitle"] .panel-head{display:none!important}
+#acctPill{display:flex;align-items:center;gap:10px;margin:0 auto;padding:11px 22px;border-radius:999px;border:1px solid rgba(216,184,120,.35);background:linear-gradient(160deg,rgba(216,184,120,.14),rgba(255,255,255,.03));color:#f5e0b0;font-size:15px;font-weight:600;letter-spacing:.02em;cursor:pointer;backdrop-filter:blur(12px);transition:all .25s ease}
+#acctPill:hover{border-color:rgba(216,184,120,.65);transform:translateY(-1px)}
+#acctPill .pill-dot{width:8px;height:8px;border-radius:999px;background:#d8b878;box-shadow:0 0 10px rgba(216,184,120,.8)}
+#acctPill .pill-chev{opacity:.6;font-size:12px;transition:transform .25s ease}
+#acctPill.open .pill-chev{transform:rotate(180deg)}
+#chips{display:none!important;justify-content:center!important;flex-wrap:wrap!important;gap:8px!important;margin-top:12px!important}
+#chips.open{display:flex!important;animation:pillIn .3s ease}
+@keyframes pillIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#chips button{border-radius:999px!important}
+.acct-actions{display:none!important;justify-content:center!important;gap:8px!important;margin-top:10px!important}
+.acct-actions.open{display:flex!important}
+
+/* --- Jendela ala macOS --- */
+.panel.workspace{border-radius:20px!important;padding:0!important;overflow:hidden!important;box-shadow:0 24px 60px rgba(0,0,0,.45)!important}
+.ws-head{display:flex!important;align-items:center!important;gap:14px!important;padding:12px 16px!important;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;border-bottom:1px solid rgba(255,255,255,.07)!important}
+.ws-head h2{display:none!important}
+.mac-dots{display:flex;gap:8px;flex:0 0 auto}
+.mac-dots i{width:12px;height:12px;border-radius:999px;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.mac-dots .r{background:#ff5f57}.mac-dots .y{background:#febc2e}.mac-dots .g{background:#28c840}
+.ws-addr{margin:0 auto!important;padding:5px 18px!important;border-radius:999px!important;background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.07)!important;font-size:12.5px!important;opacity:.85!important;letter-spacing:.02em}
+.ws-bar{display:flex!important;align-items:center!important;gap:8px!important;padding:10px 14px!important;border-bottom:1px solid rgba(255,255,255,.05)!important}
+.ws-bar button{width:34px!important;height:34px!important;border-radius:999px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.08)!important}
+.ws-bar .fs-btn{width:auto!important;padding:0 16px!important;margin-left:auto!important;gap:7px!important}
+.ws-status{padding:10px 16px!important}
+#museFrames iframe{border:0!important;display:block!important;width:100%!important}
+
+.ws-head .ws-bar{padding:0!important;border:0!important;margin-left:auto!important}
+.ws-head .ws-bar .fs-btn{margin-left:8px!important}
+@media(max-width:640px){.ws-addr{display:none!important}}
+
+/* --- Pill akun morph ala neuraku: deret ke bawah --- */
+#viewMuse .panel[aria-labelledby="acctTitle"]{position:relative!important;z-index:30!important}
+#acctPill{position:relative;z-index:31}
+#chips{position:absolute!important;left:50%!important;top:calc(100% + 8px)!important;transform:translateX(-50%)!important;flex-direction:column!important;align-items:stretch!important;width:min(300px,86vw)!important;padding:8px!important;border-radius:20px!important;background:rgba(18,19,32,.92)!important;border:1px solid rgba(216,184,120,.28)!important;backdrop-filter:blur(18px) saturate(1.6)!important;box-shadow:0 24px 50px rgba(0,0,0,.5)!important;margin-top:0!important}
+#chips.open{animation:pillDrop .28s cubic-bezier(.2,.9,.25,1.2)}
+@keyframes pillDrop{from{opacity:0;transform:translateX(-50%) translateY(-8px) scale(.96)}to{opacity:1;transform:translateX(-50%)}}
+#chips button{width:100%!important;text-align:left!important;padding:12px 16px!important;border-radius:14px!important;font-size:15px!important}
+#chips button:last-child{text-align:center!important;font-size:20px!important;padding:8px!important;color:#d8b878!important}
+.acct-actions{position:absolute!important;left:50%!important;transform:translateX(-50%)!important;top:calc(100% + 8px)!important;margin-top:0!important}
+.acct-actions{position:static!important;transform:none!important;width:100%!important}
+.acct-actions .mini{flex:1!important;text-align:center!important}
+
+/* --- Anti goyang + pindah akun ngebut --- */
+.panel,.monitor-grid,#viewMuse{animation:none!important}
+.ws-frame{height:62svh!important;contain:layout size!important}
+@media(min-width:760px){.ws-frame{height:max(480px,calc(100svh - 340px))!important}}
+#museFrames{contain:layout!important;overflow:hidden!important}
+.workspace{transform:none!important}
+.monitor-grid{animation:none!important}
+.tile{transition:none!important}
+
+/* --- Bekas kotak tap dimatikan --- */
+*{-webkit-tap-highlight-color:transparent!important}
+button:focus,a:focus,[tabindex]:focus{outline:none!important}
+button:focus-visible,a:focus-visible{outline:2px solid rgba(216,184,120,.7)!important;outline-offset:2px}
+
+iframe,.ws-frame,#museFrames,.panel.workspace{outline:none!important;-webkit-tap-highlight-color:transparent!important}
+iframe:focus,.ws-frame:focus{outline:none!important}
+.workspace:fullscreen .fs-btn,.workspace:-webkit-full-screen .fs-btn{opacity:.55!important;background:rgba(20,20,30,.55)!important;color:#fff!important}
+.workspace:fullscreen .fs-btn:hover{opacity:1!important}
+.ws-bar{background:transparent!important;border:0!important;box-shadow:none!important}
+.ws-head .ws-bar{background:transparent!important}
+
+/* --- Semua layanan kecil di samping pill tengah --- */
+#viewMuse{position:relative!important}
+#viewMuse .back-bar{position:absolute!important;left:0!important;top:6px!important;margin:0!important;z-index:32!important}
+.back-btn{padding:7px 12px!important;font-size:12.5px!important;gap:4px!important}
+.back-btn svg{width:14px!important;height:14px!important}
+
+@media(max-width:640px){
+.back-btn{padding:6px 10px!important;font-size:11px!important;white-space:nowrap!important}
+#acctPill{padding:9px 16px!important;font-size:13.5px!important;max-width:52vw!important}
+#acctPillName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
+@media(max-width:760px){
+.back-btn span{display:none!important}
+.back-btn{padding:8px 10px!important;border-radius:999px!important}
+#acctPill{max-width:60vw!important}
+}
+
+/* --- Sejajarkan header + baris pill --- */
+header{display:flex!important;align-items:center!important;gap:12px!important;min-height:56px!important}
+header .brand{display:flex!important;align-items:center!important;gap:10px!important;margin-right:auto!important}
+.engine,.lock-btn{height:36px!important;display:inline-flex!important;align-items:center!important;padding:0 16px!important;border-radius:999px!important}
+#viewMuse .back-bar{top:2px!important}
+.back-btn{height:40px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+#acctPill{height:40px!important}
+header{max-width:880px!important;margin:0 auto!important;padding-left:16px!important;padding-right:16px!important;box-sizing:border-box!important}
+.ws-status{display:none!important}
+
+/* --- Halaman lain simple premium --- */
+.ws-note{display:none!important}
+#viewService .back-bar{margin-bottom:12px!important}
+.svc-head-name{font-size:14px!important;font-weight:600!important;color:#f0e6cf!important;letter-spacing:.02em!important}
+.auth-overlay{background:rgba(5,6,12,.72)!important;backdrop-filter:blur(10px)!important}
+.auth-card{background:linear-gradient(165deg,#171927,#10121e)!important;border:1px solid rgba(216,184,120,.22)!important;border-radius:22px!important;box-shadow:0 30px 70px rgba(0,0,0,.55)!important;padding:28px!important}
+.modal-kicker{letter-spacing:.28em!important;font-size:10px!important;opacity:.55}
+.modal-title{font-size:22px!important;font-weight:600!important}
+.auth-card input{border-radius:14px!important;background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.12)!important;padding:13px 16px!important}
+.auth-card button{border-radius:999px!important}
+.bebas-form input{border-radius:999px!important;background:rgba(0,0,0,.3)!important;border:1px solid rgba(255,255,255,.12)!important;padding:10px 16px!important}
+.bebas-form button{border-radius:999px!important;background:linear-gradient(160deg,#e8d5a8,#d8b878)!important;color:#14100a!important;font-weight:700!important;padding:10px 20px!important;border:0!important}
+.bebas-label{letter-spacing:.22em!important;font-size:10px!important;opacity:.55}
+
+/* --- Stepper login animasi ala Lottie --- */
+.auth-steps{position:relative;display:flex!important;gap:8px!important;padding:0!important;margin:18px 0 20px!important;list-style:none!important}
+.auth-steps li{flex:1!important;text-align:center!important;padding:11px 4px!important;border-radius:14px!important;border:1px solid rgba(255,255,255,.09)!important;background:rgba(255,255,255,.03)!important;font-size:11px!important;letter-spacing:.14em!important;opacity:.45;transition:all .45s cubic-bezier(.2,.9,.25,1.15)!important;position:relative;overflow:hidden}
+.auth-steps li.on{opacity:1!important;color:#f5e0b0!important;border-color:rgba(216,184,120,.6)!important;background:linear-gradient(160deg,rgba(216,184,120,.18),rgba(216,184,120,.05))!important;transform:translateY(-2px);box-shadow:0 10px 24px rgba(216,184,120,.15)}
+.auth-steps li.done{opacity:.9!important;color:#9fe8b1!important;border-color:rgba(40,200,64,.4)!important}
+.auth-steps li.done::after{content:"✓";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:12px}
+.auth-step{animation:stepIn .5s cubic-bezier(.2,.9,.25,1.1) both!important}
+@keyframes stepIn{from{opacity:0;transform:translateX(26px) scale(.98)}to{opacity:1;transform:none}}
+.auth-card{animation:cardIn .55s cubic-bezier(.2,.9,.25,1.12) both!important}
+@keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+.modal-btn.primary{background:linear-gradient(160deg,#ecd9ab,#d8b878)!important;color:#14100a!important;font-weight:700!important;border:0!important;padding:15px!important;font-size:15.5px!important;transition:transform .2s ease,box-shadow .2s ease!important;box-shadow:0 12px 28px rgba(216,184,120,.22)}
+.modal-btn.primary:hover{transform:translateY(-1px);box-shadow:0 16px 34px rgba(216,184,120,.3)}
+.modal-btn.primary:active{transform:scale(.98)}
+.auth-code{font-size:26px!important;letter-spacing:.45em!important;text-align:center!important;font-weight:700!important}
+@media(prefers-reduced-motion:reduce){.auth-step,.auth-card{animation:none!important}.auth-steps li{transition:none!important}}
+
+/* --- Stepper ala 21st.dev: lingkaran + garis penghubung --- */
+.auth-steps{position:relative!important;gap:0!important;margin:22px 6px 24px!important}
+.auth-steps::before{content:"";position:absolute;left:16.6%;right:16.6%;top:17px;height:2px;background:rgba(255,255,255,.1);border-radius:2px}
+.auth-steps::after{content:"";position:absolute;left:16.6%;top:17px;height:2px;width:0;background:linear-gradient(90deg,#d8b878,#f5e0b0);border-radius:2px;transition:width .6s cubic-bezier(.2,.9,.25,1)}
+.auth-steps[data-progress="1"]::after{width:33.3%}
+.auth-steps[data-progress="2"]::after{width:66.6%}
+.auth-steps li{flex:1!important;background:none!important;border:0!important;box-shadow:none!important;transform:none!important;padding:0!important;opacity:1!important;overflow:visible!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important}
+.auth-steps li .dot{width:36px;height:36px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;background:#1a1c2c;border:1.5px solid rgba(255,255,255,.16);color:rgba(255,255,255,.45);position:relative;z-index:1;transition:all .45s cubic-bezier(.2,.9,.25,1.2)}
+.auth-steps li .lbl{font-size:10.5px;letter-spacing:.18em;color:rgba(255,255,255,.4);transition:color .3s ease}
+.auth-steps li.on .dot{background:linear-gradient(160deg,#ecd9ab,#d8b878);border-color:#f5e0b0;color:#14100a;transform:scale(1.14);box-shadow:0 0 0 6px rgba(216,184,120,.14),0 10px 22px rgba(216,184,120,.28)}
+.auth-steps li.on .lbl{color:#f5e0b0}
+.auth-steps li.done .dot{background:#17301f;border-color:rgba(40,200,64,.55);color:#9fe8b1}
+.auth-steps li.done .lbl{color:rgba(159,232,177,.8)}
+.auth-steps li.done::after{content:none!important}
+
+/* --- Stepper premium v2 --- */
+.auth-card{background:radial-gradient(120% 90% at 50% 0%,#1d2036 0%,#12141f 55%,#0d0f18 100%)!important;border:1px solid rgba(216,184,120,.28)!important;box-shadow:0 40px 90px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.07)!important}
+.auth-steps li .dot{width:44px!important;height:44px!important;font-size:16px!important;background:linear-gradient(165deg,#23263d,#161826)!important;border:1.5px solid rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 18px rgba(0,0,0,.4)!important}
+.auth-steps::before{top:21px!important;height:3px!important;background:rgba(255,255,255,.07)!important}
+.auth-steps::after{top:21px!important;height:3px!important;box-shadow:0 0 12px rgba(216,184,120,.55)}
+.auth-steps li.on .dot{background:linear-gradient(160deg,#f6e3b4,#d8b878 60%,#b8934f)!important;transform:scale(1.18)!important;box-shadow:0 0 0 7px rgba(216,184,120,.13),0 0 26px rgba(216,184,120,.5),0 14px 26px rgba(0,0,0,.45)!important;animation:dotPulse 2.2s ease-in-out infinite}
+@keyframes dotPulse{0%,100%{box-shadow:0 0 0 7px rgba(216,184,120,.13),0 0 26px rgba(216,184,120,.5),0 14px 26px rgba(0,0,0,.45)}50%{box-shadow:0 0 0 11px rgba(216,184,120,.07),0 0 34px rgba(216,184,120,.65),0 14px 26px rgba(0,0,0,.45)}}
+.auth-steps li .lbl{font-size:11px!important;font-weight:600}
+.modal-title{font-size:26px!important}
+.auth-note{line-height:1.65!important}
+@media(prefers-reduced-motion:reduce){.auth-steps li.on .dot{animation:none!important}}
+
+/* --- Stepper responsif: PC Multistep, HP akordeon --- */
+.auth-progress{height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin:-8px 2px 18px}
+.auth-progress i{display:block;height:100%;width:33.3%;border-radius:4px;background:linear-gradient(90deg,#d8b878,#f5e0b0);transition:width .6s cubic-bezier(.2,.9,.25,1)}
+.auth-count{font-size:11px;letter-spacing:.16em;color:rgba(255,255,255,.45);margin-top:6px}
+@media(max-width:640px){
+  .auth-steps{flex-direction:column!important;gap:8px!important;margin:16px 0 18px!important}
+  .auth-steps::before,.auth-steps::after{display:none!important}
+  .auth-steps li{flex-direction:row!important;justify-content:flex-start!important;gap:12px!important;padding:11px 14px!important;border-radius:16px!important;border:1px solid rgba(255,255,255,.08)!important;background:rgba(255,255,255,.03)!important;transition:all .4s ease!important}
+  .auth-steps li .dot{width:32px!important;height:32px!important;font-size:13px!important;flex:none}
+  .auth-steps li.on{border-color:rgba(216,184,120,.55)!important;background:linear-gradient(160deg,rgba(216,184,120,.16),rgba(216,184,120,.04))!important}
+  .auth-steps li.on .dot{transform:none!important;animation:none!important}
+  .auth-steps li.done{opacity:.75}
+}
+
+/* --- Fix frame dobel + stepper wah --- */
+#museFrames .ws-frame[hidden]{display:none!important}
+.auth-card{position:relative;overflow:hidden}
+.auth-card::before{content:"";position:absolute;inset:-40% -20% auto;height:220px;background:radial-gradient(50% 60% at 50% 0%,rgba(216,184,120,.22),transparent 70%);pointer-events:none;animation:glowDrift 5s ease-in-out infinite alternate}
+@keyframes glowDrift{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+.auth-steps li{position:relative}
+.auth-steps li.on{animation:stepPop .5s cubic-bezier(.2,.9,.25,1.25) both}
+@keyframes stepPop{from{transform:scale(.96)}60%{transform:scale(1.02)}to{transform:scale(1)}}
+.auth-progress i{position:relative;overflow:hidden}
+.auth-progress i::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.65) 50%,transparent 70%);animation:shine 1.8s ease-in-out infinite}
+@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.modal-title{background:linear-gradient(100deg,#f5e0b0,#d8b878 45%,#fff3d6 60%,#d8b878);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:titleShine 4s ease-in-out infinite}
+@keyframes titleShine{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce){.auth-card::before,.auth-progress i::after,.modal-title{animation:none!important}}
+
+/* --- Stepper tema NEURA --- */
+.auth-card .modal-kicker{color:#d8b878!important}
+.auth-steps li .dot{font-family:inherit}
+.auth-steps li.on .dot{background:linear-gradient(160deg,#f6e3b4,#d8b878 55%,#a8823f)!important}
+.auth-neura-cat{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.auth-neura-cat svg{width:34px;height:34px;color:#d8b878;filter:drop-shadow(0 0 10px rgba(216,184,120,.45));animation:catBob 3s ease-in-out infinite}
+@keyframes catBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}
+.auth-neura-cat b{letter-spacing:.34em;font-size:13px;color:#f5e0b0}
+.auth-neura-cat span{font-size:10px;letter-spacing:.22em;color:rgba(255,255,255,.45)}
+@media(prefers-reduced-motion:reduce){.auth-neura-cat svg{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="orbit" aria-hidden="true"></div>
+<div class="orbit two" aria-hidden="true"></div>
+
+<header>
+  <div class="brand">
+    <img class="brand-logo" src="/assets/meow-logo.svg" alt="" width="30" height="30">
+    <h1>Muse X Neura</h1>
+    <span class="kicker">NEURA / AI CONTAINER</span>
+  </div>
+  <span class="engine" id="engine"><span class="dot" aria-hidden="true"></span><span id="engineText">Mesin: menyiapkan</span></span>
+  <button class="lock-btn" id="lockBtn" type="button" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    <span>Kunci loker</span>
+  </button>
+</header>
+
+<main>
+  <!-- Launcher: pick a service. Muse opens its account shell below;
+       the others open the generic service workspace. -->
+  <section id="viewLauncher" aria-labelledby="launchTitle">
+    <div class="launch-hero">
+      <img class="hero-bg" src="assets/orbit-hero.webp" alt="" width="1280" height="853" aria-hidden="true">
+      <div class="hero-inner">
+        <div class="hero-emblem" id="heroEmblem" aria-hidden="true">
+          <img src="/muse-x-neura/assets/cat-open-v2.webp" alt="" width="512" height="512" fetchpriority="high">
+          <canvas id="lottieCanvas" width="240" height="240"></canvas>
+        </div>
+        <h2 class="launch-title" id="launchTitle" tabindex="-1">Pilih layanan</h2>
+        <p class="launch-sub">Satu layar untuk Muse, Gmail, Claude, ChatGPT, Gemini, dan alamat bebas. Semua dibuka lewat sg-main.</p>
+        <button class="anim-toggle" id="animToggle" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14"/><path d="M16 5v14"/></svg>
+          <span>Jeda animasi</span>
+        </button>
+        <button class="anim-toggle lite-toggle" id="liteToggle" type="button" aria-pressed="false" title="Kurangi frame hangat dan animasi supaya ringan di HP lemah">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><path d="M16 8L2 22"/><path d="M17.5 15H9"/></svg>
+          <span>Mode ringan</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="svc-grid">
+      <button class="svc-card lead" type="button" data-service="muse">
+        <span class="mascot-slot" id="slotMascot">
+          <img class="mascot-img" src="/muse-x-neura/assets/muse-open-v2.webp" alt="" width="512" height="512">
+          <canvas id="lottieMascot" width="240" height="240"></canvas>
+        </span>
+        <span class="svc-text">
+          <span class="svc-name-row">
+            <span class="mark-slot" id="slotMuseMark" aria-hidden="true">
+              <svg viewBox="0 0 240 240" role="presentation"><path d="M56 162 C56 108 70 84 88 84 C104 84 106 118 108 160 C110 118 114 84 132 84 C150 84 162 108 164 162" fill="none" stroke="#3d7bff" stroke-width="15" stroke-linecap="round"/></svg>
+              <canvas id="lottieMuseMark" width="240" height="240"></canvas>
+            </span>
+            <span class="svc-name">Muse AI</span>
+          </span>
+          <span class="svc-tag" style="display:block">KONTAINER MULTI-AKUN</span>
+          <span class="svc-desc" style="display:block">Kontainer multi-akun dengan monitor. Layanan utama hub ini.</span>
+          <span class="svc-last" hidden>TERAKHIR DIBUKA</span>
+        </span>
+      </button>
+
+      <button class="svc-card" type="button" data-service="claude">
+        <span class="emblem-slot" id="slotClaude" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="presentation"><path fill="#D97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>
+          <canvas id="lottieClaude" width="240" height="240"></canvas>
+        </span>
+        <span class="svc-text">
+          <span class="svc-name">Claude</span>
+          <span class="svc-tag" style="display:block">ANTHROPIC / CHAT</span>
+          <span class="svc-desc" style="display:block">Chat AI dari Anthropic.</span>
+          <span class="svc-last" hidden>TERAKHIR DIBUKA</span>
+        </span>
+      </button>
+
+      <button class="svc-card" type="button" data-service="chatgpt">
+        <span class="emblem-slot" id="slotOpenAI" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="presentation"><path fill="#f2f0ea" fill-rule="evenodd" d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>
+          <canvas id="lottieOpenAI" width="240" height="240"></canvas>
+        </span>
+        <span class="svc-text">
+          <span class="svc-name">ChatGPT</span>
+          <span class="svc-tag" style="display:block">OPENAI / CHAT</span>
+          <span class="svc-desc" style="display:block">Chat AI dari OpenAI.</span>
+          <span class="svc-last" hidden>TERAKHIR DIBUKA</span>
+        </span>
+      </button>
+
+      <button class="svc-card" type="button" data-service="gemini">
+        <span class="emblem-slot" id="slotGemini" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="presentation"><defs><linearGradient id="gemGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a85f5"/><stop offset="1" stop-color="#9e5cdb"/></linearGradient></defs><path fill="url(#gemGrad)" d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81Z"/></svg>
+          <canvas id="lottieGemini" width="240" height="240"></canvas>
+        </span>
+        <span class="svc-text">
+          <span class="svc-name">Gemini</span>
+          <span class="svc-tag" style="display:block">GOOGLE / CHAT</span>
+          <span class="svc-desc" style="display:block">Chat AI dari Google.</span>
+          <span class="svc-last" hidden>TERAKHIR DIBUKA</span>
+        </span>
+      </button>
+
+      <button class="svc-card" type="button" data-service="gmail">
+        <span class="emblem-slot" id="slotGmail" aria-hidden="true">
+          <svg viewBox="0 0 24 24" role="presentation"><path fill="#EA4335" d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
+          <canvas id="lottieGmail" width="240" height="240"></canvas>
+        </span>
+        <span class="svc-text">
+          <span class="svc-name">Gmail</span>
+          <span class="svc-tag" style="display:block">GOOGLE / EMAIL</span>
+          <span class="svc-desc" style="display:block">Kontainer multi-akun Gmail dengan sesi terpisah per akun.</span>
+          <span class="svc-last" hidden>TERAKHIR DIBUKA</span>
+        </span>
+      </button>
+
+      <div class="svc-card" data-service="bebas">
+        <span class="emblem-slot" id="slotBebas" aria-hidden="true">
+          <svg viewBox="0 0 64 64" role="presentation">
+            <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(216,184,120,.35)" stroke-width="1"/>
+            <circle cx="32" cy="32" r="17" fill="none" stroke="rgba(216,184,120,.55)" stroke-width="1"/>
+            <g class="emblem-rot rev" style="animation-duration:42s"><circle cx="58" cy="32" r="3" fill="#d8b878"/></g>
+            <g class="emblem-rot" style="animation-duration:30s"><circle cx="49" cy="32" r="2.2" fill="#f5e0b0"/></g>
+            <circle cx="32" cy="32" r="4" fill="#d8b878"/>
+          </svg>
+          <canvas id="lottieBebas" width="240" height="240"></canvas>
+        </span>
+        <span class="svc-text">
+          <span class="svc-name">URL Bebas</span>
+          <span class="svc-tag" style="display:block">ALAMAT SENDIRI</span>
+          <span class="svc-desc" style="display:block">Buka alamat lain lewat sg-main.</span>
+          <span class="svc-last" hidden>TERAKHIR DIBUKA</span>
+          <form class="bebas-form" id="bebasForm" novalidate>
+            <label class="bebas-label" for="bebasInput">ALAMAT SITUS</label>
+            <input id="bebasInput" type="text" inputmode="url" autocomplete="off" placeholder="https://contoh.com" aria-describedby="bebasHint">
+            <button type="submit">Buka</button>
+          </form>
+          <p class="bebas-hint" id="bebasHint" role="alert"></p>
+        </span>
+      </div>
+    </div>
+
+    <p class="launch-note">Login dilakukan sendiri di dalam frame tiap layanan. Sebagian layanan bisa menolak IP datacenter, jadi keberhasilan login tergantung layanannya.</p>
+  </section>
+
+  <!-- Muse shell: the three QA-passed panels, unchanged. -->
+  <div id="viewMuse" hidden>
+    <div class="back-bar">
+      <button class="back-btn" type="button" data-back>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span>Semua layanan</span>
+      </button>
+    </div>
+
+    <section class="panel" aria-labelledby="acctTitle">
+      <div class="panel-head">
+        <h2 id="acctTitle"><span class="p-num">01</span> <span class="p-sep">/</span> AKUN</h2>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="acct-actions" id="acctActions" hidden>
+        <button class="mini" id="renameBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+          Ganti nama
+        </button>
+        <button class="mini danger" id="deleteBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          Hapus akun
+        </button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="monTitle">
+      <div class="panel-head">
+        <h2 id="monTitle"><span class="p-num">02</span> <span class="p-sep">/</span> MONITOR · <span id="monAccount">-</span></h2>
+        <span class="mon-state" id="monState">Belum diperbarui</span>
+        <button class="mini mon-refresh" id="monRefreshBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+          Perbarui
+        </button>
+        <button class="fold-btn" id="monToggle" type="button" aria-expanded="true" aria-controls="monitorGrid gmailGrid">
+          <span>Sembunyikan</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+      <div class="monitor-grid" id="monitorGrid">
+        <div class="tile lead">
+          <div class="t-label">KUOTA MINGGUAN</div>
+          <div class="t-value" id="monQuotaVal">-</div>
+          <div class="track" aria-hidden="true"><i id="monQuotaBar"></i></div>
+          <div class="t-sub" id="monQuotaSub">Belum ada data. Buka workspace akun ini.</div>
+        </div>
+        <div class="tile">
+          <div class="t-label">TOKEN TAMBAHAN</div>
+          <div class="t-value" id="monTopupVal">-</div>
+          <div class="t-sub" id="monTopupSub">Belum ada data</div>
+        </div>
+        <div class="tile">
+          <div class="t-label">STATUS VM</div>
+          <div class="t-value" id="monVmVal">-</div>
+          <div class="t-sub" id="monVmSub">Belum ada data</div>
+        </div>
+        <div class="tile">
+          <div class="t-label">APPROVALS</div>
+          <div class="t-value" id="monApprVal">-</div>
+          <div class="t-sub" id="monApprSub">Belum ada data</div>
+        </div>
+        <div class="tile">
+          <div class="t-label">BELUM DIBACA</div>
+          <div class="t-value" id="monUnreadVal">-</div>
+          <div class="t-sub" id="monUnreadSub">Belum ada data</div>
+        </div>
+      </div>
+      <!-- Fase 4: panel status sederhana untuk akun Gmail. Hanya
+           membaca judul dan formulir login di frame akun ini,
+           jadi statusnya jujur: terbaca, belum login, atau tidak
+           terbaca. Tidak ada data Gmail lain yang dibaca. -->
+      <div class="monitor-grid" id="gmailGrid" hidden>
+        <div class="tile lead">
+          <div class="t-label">STATUS SESI GMAIL</div>
+          <div class="t-value" id="gmStateVal">-</div>
+          <div class="t-sub" id="gmStateSub">Belum ada data. Buka workspace akun ini.</div>
+        </div>
+        <div class="tile">
+          <div class="t-label">ALAMAT TERBACA</div>
+          <div class="t-value" id="gmEmailVal">-</div>
+          <div class="t-sub" id="gmEmailSub">Dari judul halaman frame</div>
+        </div>
+        <div class="tile">
+          <div class="t-label">TERAKHIR DICEK</div>
+          <div class="t-value" id="gmCheckedVal">-</div>
+          <div class="t-sub">Dibaca dari frame akun ini</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel workspace" aria-labelledby="wsTitle">
+      <div class="ws-head">
+        <h2 id="wsTitle"><span class="p-num">03</span> <span class="p-sep">/</span> WORKSPACE</h2>
+        <span class="ws-addr" id="wsAddr">muse.ai</span>
+      </div>
+      <div class="ws-bar">
+        <button id="backBtn" type="button" title="Kembali" aria-label="Kembali">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        </button>
+        <button id="fwdBtn" type="button" title="Maju" aria-label="Maju">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+        <button id="reloadBtn" type="button" title="Muat ulang" aria-label="Muat ulang">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        </button>
+        <button class="fs-btn" id="fsBtn" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+          <span>Layar penuh</span>
+        </button>
+      </div>
+      <p class="ws-note"><strong>Sesi per akun.</strong> Tiap akun punya sesi <span id="wsNoteHost">muse.ai</span> sendiri yang terpisah di browser ini, dan frame akun yang baru dibuka tetap hangat. Login dilakukan sendiri di dalam frame ini.</p>
+      <div id="museFrames"></div>
+      <div class="ws-status">
+        <span id="wsStatus">Menyiapkan mesin Scramjet...</span>
+        <button class="retry" id="retryBtn" type="button" hidden>Coba lagi</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Generic service workspace: same Scramjet frame machinery,
+       pointed at whichever service the launcher picked. -->
+  <section id="viewService" hidden aria-labelledby="svcName">
+    <div class="back-bar" style="margin-bottom:12px">
+      <button class="back-btn" type="button" data-back>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span>Semua layanan</span>
+      </button>
+    </div>
+    <div class="panel workspace">
+      <div class="ws-head">
+        <h2 class="svc-head-name" id="svcName" tabindex="-1">Layanan</h2>
+        <span class="ws-addr" id="svcHost">-</span>
+      </div>
+      <div class="ws-bar">
+        <button id="svcBackBtn" type="button" title="Kembali" aria-label="Kembali">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        </button>
+        <button id="svcFwdBtn" type="button" title="Maju" aria-label="Maju">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+        <button id="svcReloadBtn" type="button" title="Muat ulang" aria-label="Muat ulang">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        </button>
+        <button class="fs-btn" id="svcFsBtn" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+          <span>Layar penuh</span>
+        </button>
+      </div>
+      <p class="ws-note"><strong>Dibuka lewat sg-main.</strong> IP yang dilihat <span id="svcHostNote">situs ini</span> adalah IP server ini. Login dilakukan sendiri di frame ini, dan sebagian layanan bisa menolak IP datacenter.</p>
+      <iframe id="svcFrame" class="ws-frame" title="Layanan" width="100%" height="100%"></iframe>
+      <div class="ws-status">
+        <span id="svcStatus">Menyiapkan mesin Scramjet...</span>
+        <button class="retry" id="svcRetryBtn" type="button" hidden>Coba lagi</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wordmark">NEURA</div>
+  <div class="foot-line">MUSE X NEURA · HUB V1</div>
+</footer>
+
+<div class="auth-overlay" id="authOverlay" hidden>
+  <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-kicker">LOKER AKUN</div>
+    <h2 class="modal-title" id="authTitle">Masuk ke loker</h2>
+    <ol class="auth-steps" id="authSteps">
+      <li data-step="google" class="on">1 · GOOGLE</li>
+      <li data-step="code">2 · KODE</li>
+      <li data-step="password">3 · PASSWORD</li>
+    </ol>
+
+    <div class="auth-step" id="authStepGoogle">
+      <p class="auth-note">Langkah 1 dari 3. Masuk dengan akun Google pemilik loker ini. Akun Google lain akan ditolak.</p>
+      <button class="modal-btn primary auth-wide" id="authGoogleBtn" type="button">Login dengan Google</button>
+      <p class="auth-note" id="authGoogleNote" hidden style="margin-top:12px">Login Google belum dikonfigurasi di server.</p>
+    </div>
+
+    <div class="auth-step" id="authStepCode" hidden>
+      <p class="auth-note">Langkah 2 dari 3. Kode 6 digit dikirim ke Telegram pemilik. Kode berlaku 10 menit.</p>
+      <button class="modal-btn ghost auth-wide" id="authCodeSendBtn" type="button">Kirim kode ke Telegram</button>
+      <label class="modal-label" for="authCodeInput" style="margin-top:16px">KODE 6 DIGIT</label>
+      <input class="modal-input auth-code" id="authCodeInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+      <button class="modal-btn primary auth-wide" id="authCodeVerifyBtn" type="button" style="margin-top:12px">Verifikasi kode</button>
+    </div>
+
+    <div class="auth-step" id="authStepPassword" hidden>
+      <p class="auth-note" id="authPwNote">Langkah 3 dari 3. Masukkan password loker untuk membuka akun dan sesi yang tersimpan di server.</p>
+      <label class="modal-label" for="authPwInput">PASSWORD LOKER</label>
+      <input class="modal-input" id="authPwInput" type="password" autocomplete="current-password">
+      <div id="authPwConfirmWrap" hidden>
+        <label class="modal-label" for="authPwConfirm" style="margin-top:12px">ULANGI PASSWORD</label>
+        <input class="modal-input" id="authPwConfirm" type="password" autocomplete="new-password">
+      </div>
+      <button class="modal-btn primary auth-wide" id="authUnlockBtn" type="button" style="margin-top:12px">Buka loker</button>
+    </div>
+
+    <p class="auth-info" id="authInfo" role="status"></p>
+    <p class="modal-hint" id="authHint" role="alert"></p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-kicker" id="modalKicker">AKUN</div>
+    <h2 class="modal-title" id="modalTitle">Tambah akun</h2>
+    <form id="modalForm" novalidate>
+      <p class="modal-msg" id="modalMsg" hidden></p>
+      <div id="modalField">
+        <label class="modal-label" for="modalInput" id="modalLabel">NAMA AKUN</label>
+        <input class="modal-input" id="modalInput" type="text" autocomplete="off" maxlength="40" aria-describedby="modalHint">
+        <p class="modal-hint" id="modalHint" role="alert"></p>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn ghost" id="modalCancel" type="button">Batal</button>
+        <button class="modal-btn primary" id="modalOk" type="submit">Oke</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="module">
+const BASE = "/muse-x-neura";
+const MUSE_URL = "https://muse.ai/";
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Mode ringan (fase 5) ----------
+   Untuk HP lemah: frame hangat dikurangi, transisi antar-tampilan
+   jadi seketika, dan refresh monitor tidak berebut siklus dengan
+   pindah akun. Default otomatis dari deviceMemory /
+   hardwareConcurrency; pilihan manual user (localStorage) selalu
+   menang atas deteksi. */
+const LITE_LS_KEY = "mxa_lite_mode";
+function detectLiteDefault() {
+  const dm = navigator.deviceMemory;
+  const hc = navigator.hardwareConcurrency;
+  if (typeof dm === "number" && dm <= 4) return true;
+  if (typeof hc === "number" && hc <= 4) return true;
+  return false;
+}
+let liteMode = (() => {
+  try {
+    const saved = localStorage.getItem(LITE_LS_KEY);
+    if (saved === "1") return true;
+    if (saved === "0") return false;
+  } catch (e) {}
+  return detectLiteDefault();
+})();
+let lastAccountSwitchAt = 0;
+
+/* ---------- Account store (localStorage) ---------- */
+const ACCENTS = ["#d8b878", "#4fc3b8", "#e08aa8", "#7fa8d8", "#b49ae0"];
+const LS_ACCOUNTS = "mxa_accounts";
+const LS_ACTIVE = "mxa_active";
+const LS_ACTIVE_GMAIL = "mxa_active_gmail";
+const LS_LAST_SERVICE = "mxa_last_service";
+const LS_LAST_CUSTOM = "mxa_last_custom_url";
+
+function loadAccounts() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(LS_ACCOUNTS) || "[]");
+    /* Fase 4: akun punya field service ("muse" | "gmail").
+       Akun lama tanpa field ini dianggap Muse. */
+    if (Array.isArray(raw)) return raw.filter(a => a && a.id && a.label)
+      .map(a => ({ ...a, service: a.service === "gmail" ? "gmail" : "muse" }));
+  } catch (e) {}
+  return [];
+}
+function saveAccounts(list) { localStorage.setItem(LS_ACCOUNTS, JSON.stringify(list)); }
+function newId() { return "acct_" + Math.random().toString(36).slice(2, 10); }
+
+let accounts = loadAccounts();
+if (accounts.length === 0) {
+  accounts = [{ id: newId(), label: "Muse 1", accent: ACCENTS[0], service: "muse" }];
+  saveAccounts(accounts);
+}
+/* Fase 4: shell akun dipakai dua layanan multi-akun (Muse dan
+   Gmail). shellService menunjuk layanan yang sedang dibuka;
+   activeId selalu akun aktif milik layanan itu, dan pilihan
+   terakhir tiap layanan disimpan terpisah. */
+let shellService = "muse";
+function acctService(a) { return a && a.service === "gmail" ? "gmail" : "muse"; }
+function serviceAccounts(service) {
+  return accounts.filter(a => acctService(a) === (service || shellService));
+}
+function activeLsKey(service) { return service === "gmail" ? LS_ACTIVE_GMAIL : LS_ACTIVE; }
+function ensureServiceActive(service) {
+  let list = serviceAccounts(service);
+  if (list.length === 0) {
+    const acct = {
+      id: newId(),
+      label: (service === "gmail" ? "Gmail " : "Muse ") + "1",
+      accent: ACCENTS[0],
+      service,
+    };
+    accounts.push(acct);
+    saveAccounts(accounts);
+    try { if (vaultReady) serverPutAccount(acct.id, { name: acct.label, accent: acct.accent, service }); } catch (e) {}
+    list = [acct];
+  }
+  let id = localStorage.getItem(activeLsKey(service));
+  if (!list.some(a => a.id === id)) id = list[0].id;
+  return id;
+}
+let activeId = ensureServiceActive("muse");
+
+const chipsEl = document.getElementById("chips");
+const actionsEl = document.getElementById("acctActions");
+const monAccountEl = document.getElementById("monAccount");
+
+function activeAccount() { return accounts.find(a => a.id === activeId) || accounts[0]; }
+
+/* ---------- NEURA modal (replaces native prompt/confirm) ---------- */
+const modalOverlay = document.getElementById("modalOverlay");
+const modalCard = modalOverlay.querySelector(".modal-card");
+const modalKicker = document.getElementById("modalKicker");
+const modalTitle = document.getElementById("modalTitle");
+const modalForm = document.getElementById("modalForm");
+const modalMsg = document.getElementById("modalMsg");
+const modalField = document.getElementById("modalField");
+const modalLabel = document.getElementById("modalLabel");
+const modalInput = document.getElementById("modalInput");
+const modalHint = document.getElementById("modalHint");
+const modalCancel = document.getElementById("modalCancel");
+const modalOk = document.getElementById("modalOk");
+
+let modalResolve = null;
+let modalLastFocus = null;
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function closeModal(result) {
+  if (!modalResolve) return;
+  const resolve = modalResolve;
+  modalResolve = null;
+  modalOverlay.classList.remove("open");
+  document.body.classList.remove("modal-open");
+  setTimeout(() => { modalOverlay.hidden = true; }, 200);
+  if (modalLastFocus && document.contains(modalLastFocus)) modalLastFocus.focus();
+  resolve(result);
+}
+
+function openModal({ kicker, title, label, initial, message, okText, danger }) {
+  return new Promise((resolve) => {
+    modalResolve = resolve;
+    modalLastFocus = document.activeElement;
+    modalKicker.textContent = kicker;
+    modalTitle.textContent = title;
+    modalOk.textContent = okText;
+    modalOk.className = "modal-btn " + (danger ? "danger" : "primary");
+    modalHint.textContent = "";
+    modalInput.removeAttribute("aria-invalid");
+    if (message) {
+      modalMsg.innerHTML = message;
+      modalMsg.hidden = false;
+      modalField.hidden = true;
+    } else {
+      modalMsg.hidden = true;
+      modalField.hidden = false;
+      modalLabel.textContent = label;
+      modalInput.value = initial || "";
+    }
+    modalOverlay.hidden = false;
+    document.body.classList.add("modal-open");
+    requestAnimationFrame(() => {
+      modalOverlay.classList.add("open");
+      if (message) modalCancel.focus();
+      else { modalInput.focus(); modalInput.select(); }
+    });
+  });
+}
+
+function askName({ title, label, initial }) {
+  return openModal({ kicker: "AKUN", title, label, initial, okText: "Oke" });
+}
+function askConfirm({ title, message, okText }) {
+  return openModal({ kicker: "AKUN", title, message, okText, danger: true });
+}
+
+modalForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!modalField.hidden) {
+    const value = modalInput.value.trim();
+    if (!value) {
+      modalInput.setAttribute("aria-invalid", "true");
+      modalHint.textContent = "Nama tidak boleh kosong.";
+      modalInput.focus();
+      return;
+    }
+    closeModal(value);
+  } else {
+    closeModal(true);
+  }
+});
+modalCancel.addEventListener("click", () => closeModal(modalField.hidden ? false : null));
+modalOverlay.addEventListener("click", (e) => {
+  if (e.target === modalOverlay) closeModal(modalField.hidden ? false : null);
+});
+document.addEventListener("keydown", (e) => {
+  if (!modalResolve) return;
+  if (e.key === "Escape") {
+    e.preventDefault();
+    closeModal(modalField.hidden ? false : null);
+  } else if (e.key === "Tab") {
+    const focusables = [...modalCard.querySelectorAll("button, input")].filter(el => !el.disabled && el.offsetParent !== null);
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+
+function renderAccounts() {
+  chipsEl.innerHTML = "";
+  const list = serviceAccounts();
+  if (list.length === 0) {
+    const p = document.createElement("p");
+    p.className = "empty-note";
+    p.textContent = "Belum ada akun. Tambahkan akun pertama untuk mulai.";
+    chipsEl.append(p);
+  }
+  for (const acct of list) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip";
+    btn.setAttribute("aria-pressed", acct.id === activeId ? "true" : "false");
+    const sw = document.createElement("span");
+    sw.className = "swatch";
+    sw.style.background = acct.accent;
+    sw.setAttribute("aria-hidden", "true");
+    btn.append(sw, document.createTextNode(acct.label));
+    btn.addEventListener("click", () => switchAccount(acct.id));
+    chipsEl.append(btn);
+  }
+  const add = document.createElement("button");
+  add.type = "button";
+  add.className = "chip-add";
+  add.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>Tambah akun';
+  add.addEventListener("click", async () => {
+    const n = list.length + 1;
+    const label = await askName({ title: "Tambah akun", label: "NAMA AKUN BARU", initial: (shellService === "gmail" ? "Gmail " : "Muse ") + n });
+    if (!label) return;
+    const acct = { id: newId(), label, accent: ACCENTS[list.length % ACCENTS.length], service: shellService };
+    accounts.push(acct);
+    saveAccounts(accounts);
+    serverPutAccount(acct.id, { name: acct.label, accent: acct.accent, service: shellService });
+    switchAccount(acct.id);
+  });
+  chipsEl.append(add);
+  actionsEl.hidden = list.length === 0;
+  const act = activeAccount();
+  monAccountEl.textContent = act ? act.label.toUpperCase() : "-";
+}
+
+document.getElementById("renameBtn").addEventListener("click", async () => {
+  const act = activeAccount();
+  if (!act) return;
+  const label = await askName({ title: "Ganti nama", label: "NAMA BARU UNTUK AKUN INI", initial: act.label });
+  if (!label) return;
+  act.label = label;
+  saveAccounts(accounts);
+  serverPutAccount(act.id, { name: act.label });
+  renderAccounts();
+});
+document.getElementById("deleteBtn").addEventListener("click", async () => {
+  const act = activeAccount();
+  if (!act) return;
+  const ok = await askConfirm({
+    title: "Hapus akun",
+    message: 'Hapus akun <strong>"' + escapeHtml(act.label) + '"</strong> dari daftar? Sesi login akun ini di browser ini ikut terhapus.',
+    okText: "Hapus",
+  });
+  if (!ok) return;
+  accounts = accounts.filter(a => a.id !== act.id);
+  saveAccounts(accounts);
+  cleanupAccount(act.id);
+  serverDeleteAccount(act.id);
+  switchAccount(ensureServiceActive(shellService));
+});
+renderAccounts();
+
+/* ---------- Monitor fold (starts folded on phones so the frame
+   stays near the top; the toggle always works both ways) ---------- */
+const monToggle = document.getElementById("monToggle");
+const monGrid = document.getElementById("monitorGrid");
+const gmailGrid = document.getElementById("gmailGrid");
+let monOpen = true;
+function setMonitor(open) {
+  monOpen = open;
+  /* Fase 4: hanya grid milik layanan yang sedang dibuka yang
+     boleh tampil; lipatan berlaku untuk keduanya. */
+  monGrid.hidden = !(open && shellService === "muse");
+  gmailGrid.hidden = !(open && shellService === "gmail");
+  monToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  monToggle.querySelector("span").textContent = open ? "Sembunyikan" : "Tampilkan";
+}
+monToggle.addEventListener("click", () => setMonitor(!monOpen));
+if (window.matchMedia("(max-width: 759px)").matches) setMonitor(false);
+
+/* ---------- Views: launcher, Muse shell, generic service ---------- */
+const viewLauncher = document.getElementById("viewLauncher");
+const viewMuse = document.getElementById("viewMuse");
+const viewService = document.getElementById("viewService");
+const VIEWS = { launcher: viewLauncher, muse: viewMuse, service: viewService };
+let currentView = "launcher";
+let viewAnimating = false;
+
+function showView(name) {
+  if (name === currentView || viewAnimating) return;
+  const from = VIEWS[currentView];
+  const to = VIEWS[name];
+  currentView = name;
+  const finish = () => {
+    from.hidden = true;
+    to.hidden = false;
+    window.scrollTo(0, 0);
+    const heading = to.querySelector("[tabindex='-1']");
+    if (heading) heading.focus({ preventScroll: true });
+    /* Lottie emblems only live on the launcher; pause them while a
+       workspace is open so weak phones spend cycles on the frame. */
+    if (typeof setLottiePlaying === "function") {
+      setLottiePlaying(name === "launcher" && !animPaused);
+    }
+  };
+  /* Transition purpose: the slide tells the user they moved one
+     level deeper (launcher to workspace) instead of teleporting.
+     MOTION 2: short fade/slide/scale, skipped entirely under
+     reduced motion, lite mode, or when GSAP failed to load. */
+  if (window.gsap && !reducedMotion && !liteMode) {
+    viewAnimating = true;
+    window.gsap.to(from, {
+      opacity: 0, y: -10, scale: 0.995, duration: 0.22, ease: "power2.in",
+      onComplete: () => {
+        finish();
+        window.gsap.fromTo(to,
+          { opacity: 0, y: 16, scale: 0.995 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "power2.out", clearProps: "all",
+            onComplete: () => { viewAnimating = false; } });
+      },
+    });
+  } else {
+    finish();
+  }
+}
+
+document.querySelectorAll("[data-back]").forEach((btn) => {
+  btn.addEventListener("click", () => showView("launcher"));
+});
+
+/* ---------- Services ---------- */
+const SERVICES = {
+  muse: { name: "Muse AI", url: MUSE_URL, host: "muse.ai" },
+  gmail: { name: "Gmail", url: "https://mail.google.com/", host: "mail.google.com" },
+  claude: { name: "Claude", url: "https://claude.ai/", host: "claude.ai" },
+  chatgpt: { name: "ChatGPT", url: "https://chatgpt.com/", host: "chatgpt.com" },
+  gemini: { name: "Gemini", url: "https://gemini.google.com/", host: "gemini.google.com" },
+};
+
+function markLastService(id) {
+  document.querySelectorAll("[data-service]").forEach((card) => {
+    const marker = card.querySelector(".svc-last");
+    if (marker) marker.hidden = card.dataset.service !== id;
+  });
+}
+function saveLastService(id) {
+  try { localStorage.setItem(LS_LAST_SERVICE, id); } catch (e) {}
+  markLastService(id);
+}
+markLastService(localStorage.getItem(LS_LAST_SERVICE) || "");
+
+document.querySelectorAll("button[data-service]").forEach((card) => {
+  card.addEventListener("click", () => {
+    const id = card.dataset.service;
+    if (id === "muse" || id === "gmail") openShell(id);
+    else openService(id, SERVICES[id]);
+  });
+});
+
+const bebasForm = document.getElementById("bebasForm");
+const bebasInput = document.getElementById("bebasInput");
+const bebasHint = document.getElementById("bebasHint");
+bebasInput.value = localStorage.getItem(LS_LAST_CUSTOM) || "";
+bebasForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  let url = bebasInput.value.trim();
+  if (!url) {
+    bebasInput.setAttribute("aria-invalid", "true");
+    bebasHint.textContent = "Alamat tidak boleh kosong.";
+    bebasInput.focus();
+    return;
+  }
+  bebasInput.removeAttribute("aria-invalid");
+  bebasHint.textContent = "";
+  if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+  let host = url;
+  try { host = new URL(url).hostname; } catch (err) {
+    bebasInput.setAttribute("aria-invalid", "true");
+    bebasHint.textContent = "Alamat tidak terbaca. Periksa lagi ejaannya.";
+    bebasInput.focus();
+    return;
+  }
+  try { localStorage.setItem(LS_LAST_CUSTOM, url); } catch (err) {}
+  openService("bebas", { name: "URL Bebas", url, host });
+});
+
+/* ---------- Scramjet engine, per-account controllers ----------
+   Same wiring as /proxy-sj, plus phase 2 session isolation.
+   Proven empirically on this build with two controllers against
+   httpbin.org cookies: the stock scramjet-controller syncs every
+   controller's cookie jar into ONE shared IndexedDB state and
+   broadcasts cookie updates to all controllers, so accounts
+   would share a single session. The fix used here: one
+   Controller per account (own jar, own prefix), with the shared
+   persistence and sync methods neutralized per instance, a
+   shell-level blocker for the SW cookie broadcast, and jars
+   persisted in this shell's own IndexedDB, one entry per
+   account. The generic services share one extra controller. */
+const engineEl = document.getElementById("engine");
+const engineText = document.getElementById("engineText");
+const wsStatus = document.getElementById("wsStatus");
+const retryBtn = document.getElementById("retryBtn");
+const framesEl = document.getElementById("museFrames");
+const svcStatus = document.getElementById("svcStatus");
+const svcRetryBtn = document.getElementById("svcRetryBtn");
+const svcFrameEl = document.getElementById("svcFrame");
+
+/* Block the SW cookie broadcast before it reaches any controller:
+   with per-account jars, a broadcast from another controller (or
+   another tab on this origin) must not merge into these jars.
+   We ack the message ourselves so the SW does not wait for a
+   timeout. Registered at module top level, before boot() creates
+   any controller, so this listener runs first. */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", (e) => {
+    if (e.data && e.data.$controller$setCookie) {
+      e.stopImmediatePropagation();
+      const id = e.data.$controller$setCookie.id;
+      if (id && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({ $sw$setCookieDone: { id } });
+      }
+    }
+  });
+}
+
+/* Per-account cookie jar storage (shell-owned IndexedDB). */
+const JAR_DB_NAME = "mxa_cookies";
+let jarDbPromise = null;
+function jarDb() {
+  if (!jarDbPromise) {
+    jarDbPromise = new Promise((resolve, reject) => {
+      const req = indexedDB.open(JAR_DB_NAME, 1);
+      req.onupgradeneeded = () => { req.result.createObjectStore("jars"); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  return jarDbPromise;
+}
+async function jarLoad(key) {
+  const db = await jarDb();
+  return new Promise((resolve, reject) => {
+    const req = db.transaction("jars", "readonly").objectStore("jars").get(key);
+    req.onsuccess = () => resolve(typeof req.result === "string" ? req.result : null);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function jarSave(key, dump) {
+  const db = await jarDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("jars", "readwrite");
+    tx.objectStore("jars").put(dump, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function jarDelete(key) {
+  try {
+    const db = await jarDb();
+    await new Promise((resolve) => {
+      const tx = db.transaction("jars", "readwrite");
+      tx.objectStore("jars").delete(key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    });
+  } catch (e) {}
+}
+
+const SERVICE_KEY = "__service__";
+const controllers = new Map();
+const lastSavedJar = new Map();
+let engineCtx = null;
+let phase1Adopted = false;
+
+function getController(key) {
+  if (controllers.has(key)) return controllers.get(key);
+  const p = (async () => {
+    if (!engineCtx) throw new Error("Mesin belum siap");
+    const { api, LibcurlClient, serviceworker } = engineCtx;
+    const scheme = location.protocol === "https:" ? "wss:" : "ws:";
+    const transport = new LibcurlClient({ wisp: `${scheme}//${location.host}${BASE}/wisp/` });
+    const c = new api.Controller({
+      serviceworker,
+      transport,
+      config: {
+        prefix: BASE + "/~/sj/",
+        scramjetPath: BASE + "/scram/scramjet.js",
+        wasmPath: BASE + "/scram/scramjet.wasm",
+        injectPath: BASE + "/controller/controller.inject.js",
+      },
+    });
+    await c.wait();
+    const bootDump = c.cookieJar.dump();
+    /* Neutralize the shared persistence/sync layer so this
+       controller's jar stays its own (see header note). */
+    c.persistCookies = async () => {};
+    c.propagateCookieSync = async () => {};
+    c.loadSavedCookies = async () => {};
+    c.cookieJar.clear();
+    let stored = await jarLoad(key).catch(() => null);
+    if (!stored && !phase1Adopted && key !== SERVICE_KEY && acctService(accounts.find(a => a.id === key)) === "muse" && bootDump && bootDump.includes("muse.ai")) {
+      /* Phase 1 kept one shared session; adopt it into the first
+         Muse account so an existing login is not lost. Gmail
+         accounts always start clean (fase 4). */
+      stored = bootDump;
+      phase1Adopted = true;
+    }
+    if (stored) {
+      try { c.cookieJar.load(stored); } catch (e) {}
+    }
+    try { c.cookieUpdatedAt = Date.now(); } catch (e) {}
+    return c;
+  })();
+  controllers.set(key, p);
+  return p;
+}
+
+async function saveJarFor(key) {
+  const p = controllers.get(key);
+  if (!p) return;
+  try {
+    const c = await p;
+    const dump = c.cookieJar.dump();
+    if (lastSavedJar.get(key) === dump) return;
+    lastSavedJar.set(key, dump);
+    await jarSave(key, dump);
+    if (key !== SERVICE_KEY) scheduleServerSync(key);
+  } catch (e) {}
+}
+function saveAllJars() { for (const key of controllers.keys()) saveJarFor(key); }
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") saveAllJars();
+});
+window.addEventListener("pagehide", saveAllJars);
+
+/* ---------- Fase 3: loker server ----------
+   Akun, jar cookie, dan data monitor disimpan terenkripsi di
+   server (sg-main). Server adalah sumber kebenaran; IndexedDB dan
+   localStorage di browser ini tinggal cache. Layar auth bertahap:
+   Google (email pemilik saja), kode 6 digit via Telegram, lalu
+   password loker. Sesi server idle 2 jam lalu terkunci lagi. */
+const authOverlay = document.getElementById("authOverlay");
+const authHint = document.getElementById("authHint");
+const authInfoEl = document.getElementById("authInfo");
+const authStepsEl = document.getElementById("authSteps");
+const authStepGoogle = document.getElementById("authStepGoogle");
+const authStepCode = document.getElementById("authStepCode");
+const authStepPassword = document.getElementById("authStepPassword");
+const authGoogleBtn = document.getElementById("authGoogleBtn");
+const authGoogleNote = document.getElementById("authGoogleNote");
+const authCodeSendBtn = document.getElementById("authCodeSendBtn");
+const authCodeInput = document.getElementById("authCodeInput");
+const authCodeVerifyBtn = document.getElementById("authCodeVerifyBtn");
+const authPwNote = document.getElementById("authPwNote");
+const authPwInput = document.getElementById("authPwInput");
+const authPwConfirmWrap = document.getElementById("authPwConfirmWrap");
+const authPwConfirm = document.getElementById("authPwConfirm");
+const authUnlockBtn = document.getElementById("authUnlockBtn");
+const lockBtn = document.getElementById("lockBtn");
+
+let vaultReady = false;
+let authStatusCache = null;
+
+function authError(text) { authHint.textContent = text || ""; }
+function authInfo(text) { authInfoEl.textContent = text || ""; }
+
+async function apiFetch(path, opts = {}) {
+  const r = await fetch(BASE + path, {
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+    ...opts,
+  });
+  if (r.status === 401 && path.startsWith("/api/")) {
+    location.reload();
+    throw new Error("Sesi berakhir");
+  }
+  return r;
+}
+
+async function fetchAuthStatus() {
+  const r = await fetch(BASE + "/auth/status", { credentials: "same-origin" });
+  if (!r.ok) throw new Error("status " + r.status);
+  return r.json();
+}
+
+function showAuthStep(step) {
+  authStepGoogle.hidden = step !== "google";
+  authStepCode.hidden = step !== "code";
+  authStepPassword.hidden = step !== "password";
+  for (const li of authStepsEl.querySelectorAll("li")) {
+    li.classList.toggle("on", li.dataset.step === step);
+  }
+  authOverlay.hidden = false;
+  document.body.classList.add("auth-open");
+}
+
+function hideAuth() {
+  authOverlay.hidden = true;
+  document.body.classList.remove("auth-open");
+  lockBtn.hidden = false;
+}
+
+function applyAuthStatus(st) {
+  authStatusCache = st;
+  if (st.unlocked) return "unlocked";
+  if (!st.googleEmail) {
+    authGoogleBtn.disabled = !st.googleConfigured;
+    authGoogleNote.hidden = st.googleConfigured;
+    return "google";
+  }
+  if (!st.codeVerified) return "code";
+  if (!st.vaultExists) {
+    authPwNote.textContent = "Langkah 3 dari 3. Loker belum dibuat. Buat password loker (minimal 8 karakter). Password ini mengenkripsi akun dan sesi di server, dan tidak bisa dipulihkan bila lupa.";
+    authPwConfirmWrap.hidden = false;
+    authUnlockBtn.textContent = "Buat password dan buka";
+  } else {
+    authPwNote.textContent = "Langkah 3 dari 3. Masukkan password loker untuk membuka akun dan sesi yang tersimpan di server.";
+    authPwConfirmWrap.hidden = true;
+    authUnlockBtn.textContent = "Buka loker";
+  }
+  return "password";
+}
+
+function readAuthErrorParam() {
+  const e = new URLSearchParams(location.search).get("authError");
+  if (!e) return;
+  history.replaceState(null, "", location.pathname);
+  const msgs = {
+    email: "Akun Google itu bukan pemilik loker ini. Gunakan akun pemilik.",
+    oauth: "Login Google gagal. Coba lagi.",
+    state: "Sesi login kedaluwarsa. Coba lagi dari awal.",
+  };
+  authError(msgs[e] || "Login gagal. Coba lagi.");
+}
+
+async function serverPutAccount(id, fields) {
+  try {
+    const r = await apiFetch("/api/vault/account", {
+      method: "PUT",
+      body: JSON.stringify({ id, ...fields }),
+    });
+    return r.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function serverDeleteAccount(id) {
+  try {
+    await apiFetch("/api/vault/account/" + encodeURIComponent(id), { method: "DELETE" });
+  } catch (e) {}
+}
+
+const syncTimers = new Map();
+const lastSynced = new Map();
+function scheduleServerSync(id) {
+  if (id === SERVICE_KEY || !vaultReady) return;
+  clearTimeout(syncTimers.get(id));
+  syncTimers.set(id, setTimeout(() => syncAccountNow(id, false), 2000));
+}
+async function syncAccountNow(id, keepalive) {
+  const acct = accounts.find((a) => a.id === id);
+  if (!acct) return;
+  let jar = lastSavedJar.get(id);
+  if (typeof jar !== "string") jar = await jarLoad(id).catch(() => null);
+  let monitor = null;
+  try { monitor = JSON.parse(localStorage.getItem(LS_MONITOR(id)) || "null"); } catch (e) {}
+  /* Fase 4: akun Gmail ikut tersinkron (nama + jar + service);
+     monitornya selalu null karena kartu monitor Muse tidak
+     berlaku untuk Gmail. */
+  const body = {
+    id, name: acct.label, accent: acct.accent,
+    service: acctService(acct),
+    monitor: acctService(acct) === "gmail" ? null : monitor,
+  };
+  if (typeof jar === "string") body.jar = jar;
+  const sig = JSON.stringify(body);
+  if (lastSynced.get(id) === sig) return;
+  lastSynced.set(id, sig);
+  try {
+    const r = await fetch(BASE + "/api/vault/account", {
+      method: "PUT",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: sig,
+      keepalive: Boolean(keepalive),
+    });
+    if (r.status === 401) location.reload();
+    else if (r.status === 410) {
+      /* Akun ini sudah dihapus di browser lain (tanda hapus di
+         server). Buang salinan lokalnya, jangan unggah lagi. */
+      lastSynced.delete(id);
+      accounts = accounts.filter((a) => a.id !== id);
+      saveAccounts(accounts);
+      try { await jarDelete(id); } catch (e) {}
+      renderAccounts();
+    }
+    else if (!r.ok) lastSynced.delete(id);
+  } catch (e) {
+    lastSynced.delete(id);
+  }
+}
+function syncAllNow() {
+  if (!vaultReady) return;
+  for (const id of controllers.keys()) {
+    if (id === SERVICE_KEY) continue;
+    clearTimeout(syncTimers.get(id));
+    syncAccountNow(id, true);
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") syncAllNow();
+});
+window.addEventListener("pagehide", syncAllNow);
+
+async function loadVaultAndMerge() {
+  const r = await apiFetch("/api/vault");
+  if (!r.ok) throw new Error("vault " + r.status);
+  const vault = await r.json();
+  const serverAccounts = Array.isArray(vault.accounts) ? vault.accounts : [];
+  const serverIds = new Set(serverAccounts.map((a) => a.id));
+  /* Tanda hapus dari server: akun yang dihapus di browser lain
+     tidak boleh diunggah balik dari salinan lokal yang basi. */
+  const deletedIds = new Set(
+    (Array.isArray(vault.deleted) ? vault.deleted : []).map((d) => d && d.id).filter(Boolean)
+  );
+  if (deletedIds.size > 0) {
+    for (const id of deletedIds) {
+      try { await jarDelete(id); } catch (e) {}
+      try { localStorage.removeItem(LS_MONITOR(id)); } catch (e) {}
+    }
+    accounts = accounts.filter((a) => !deletedIds.has(a.id));
+  }
+  /* Akun lokal yang belum ada di server diunggah sekali: ini jalur
+     migrasi akun fase 2, dan juga jaring pengaman bila ada akun
+     yang dibuat saat sinkron sempat gagal. */
+  const localOnly = accounts.filter((a) => !serverIds.has(a.id) && !deletedIds.has(a.id));
+  for (const a of localOnly) {
+    const jar = await jarLoad(a.id).catch(() => null);
+    let monitor = null;
+    try { monitor = JSON.parse(localStorage.getItem(LS_MONITOR(a.id)) || "null"); } catch (e) {}
+    const fields = {
+      name: a.label, accent: a.accent,
+      service: acctService(a),
+      monitor: acctService(a) === "gmail" ? null : monitor,
+    };
+    if (typeof jar === "string") fields.jar = jar;
+    await serverPutAccount(a.id, fields);
+    lastSynced.set(a.id, JSON.stringify({ id: a.id, ...fields }));
+  }
+  if (serverAccounts.length > 0) {
+    const merged = [];
+    for (const sa of serverAccounts) {
+      merged.push({
+        id: sa.id,
+        label: sa.name || (sa.service === "gmail" ? "Gmail" : "Muse"),
+        accent: sa.accent || ACCENTS[merged.length % ACCENTS.length],
+        service: sa.service === "gmail" ? "gmail" : "muse",
+      });
+      if (typeof sa.jar === "string" && sa.jar) {
+        await jarSave(sa.id, sa.jar);
+        lastSavedJar.set(sa.id, sa.jar);
+      }
+      if (sa.monitor) {
+        try { localStorage.setItem(LS_MONITOR(sa.id), JSON.stringify(sa.monitor)); } catch (e) {}
+      }
+    }
+    for (const a of localOnly) merged.push(a);
+    accounts = merged;
+    saveAccounts(accounts);
+    const svcList = serviceAccounts(shellService);
+    if (!svcList.some((a) => a.id === activeId)) activeId = (svcList[0] || accounts[0]).id;
+    localStorage.setItem(activeLsKey(shellService), activeId);
+  }
+  renderAccounts();
+  renderMonitor(activeId);
+}
+
+function reportBootError(e) {
+  setEngine("err", "Mesin: gagal");
+  setStatus("Gagal menyiapkan mesin: " + e.message + ". Periksa koneksi lalu coba lagi.");
+  svcStatus.textContent = "Gagal menyiapkan mesin: " + e.message + ". Periksa koneksi lalu coba lagi.";
+  retryBtn.hidden = false;
+  svcRetryBtn.hidden = false;
+}
+
+async function startApp() {
+  hideAuth();
+  try {
+    await loadVaultAndMerge();
+  } catch (e) {
+    setStatus("Gagal memuat loker dari server: " + e.message);
+  }
+  vaultReady = true;
+  /* Fase 5: mesin Scramjet dinyalakan malas (lazy), baru saat
+     layanan pertama dibuka. Shell dan launcher tampil tanpa
+     menunggu registrasi SW + skrip Scramjet. */
+  setEngine("", "Mesin: menunggu layanan");
+}
+
+async function initAuth() {
+  readAuthErrorParam();
+  let st;
+  try {
+    st = await fetchAuthStatus();
+  } catch (e) {
+    showAuthStep("google");
+    authGoogleBtn.disabled = true;
+    authError("Server tidak terjangkau. Periksa koneksi lalu muat ulang halaman.");
+    return;
+  }
+  const step = applyAuthStatus(st);
+  if (step === "unlocked") {
+    await startApp();
+    return;
+  }
+  showAuthStep(step);
+  if (step === "code") authCodeInput.focus();
+  if (step === "password") authPwInput.focus();
+}
+
+authGoogleBtn.addEventListener("click", () => {
+  location.href = BASE + "/auth/google";
+});
+
+let codeCooldownTimer = null;
+authCodeSendBtn.addEventListener("click", async () => {
+  authError("");
+  authInfo("");
+  authCodeSendBtn.disabled = true;
+  try {
+    const r = await apiFetch("/auth/code/send", { method: "POST", body: "{}" });
+    if (r.status === 401) { location.reload(); return; }
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) {
+      authInfo("Kode terkirim ke Telegram. Masukkan 6 digitnya di bawah.");
+      authCodeInput.focus();
+      let left = 60;
+      const tick = () => {
+        if (left <= 0) {
+          authCodeSendBtn.disabled = false;
+          authCodeSendBtn.textContent = "Kirim kode ke Telegram";
+          return;
+        }
+        authCodeSendBtn.textContent = "Kirim ulang (" + left + " dtk)";
+        left--;
+        codeCooldownTimer = setTimeout(tick, 1000);
+      };
+      tick();
+    } else if (j.error === "cooldown") {
+      authError("Tunggu " + (j.retryAfter || 60) + " detik sebelum minta kode lagi.");
+      authCodeSendBtn.disabled = false;
+    } else if (j.error === "telegram_not_configured") {
+      authError("Pengiriman kode belum dikonfigurasi di server.");
+      authCodeSendBtn.disabled = false;
+    } else {
+      authError("Gagal mengirim kode. Coba lagi.");
+      authCodeSendBtn.disabled = false;
+    }
+  } catch (e) {
+    authError("Gagal mengirim kode. Coba lagi.");
+    authCodeSendBtn.disabled = false;
+  }
+});
+
+authCodeVerifyBtn.addEventListener("click", async () => {
+  const code = authCodeInput.value.trim();
+  if (!/^\d{6}$/.test(code)) {
+    authError("Kode harus 6 digit angka.");
+    return;
+  }
+  authError("");
+  authCodeVerifyBtn.disabled = true;
+  try {
+    const r = await apiFetch("/auth/code/verify", {
+      method: "POST",
+      body: JSON.stringify({ code }),
+    });
+    if (r.status === 401) {
+      const j = await r.json().catch(() => ({}));
+      if (j.error === "google_required") { location.reload(); return; }
+      authError("Kode salah. Periksa lagi.");
+      return;
+    }
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) {
+      clearTimeout(codeCooldownTimer);
+      const st = await fetchAuthStatus();
+      showAuthStep(applyAuthStatus(st));
+      authPwInput.focus();
+    } else if (j.error === "code_expired") {
+      authError("Kode sudah kedaluwarsa. Minta kode baru.");
+    } else if (j.error === "too_many_attempts") {
+      authError("Terlalu banyak percobaan. Minta kode baru.");
+    } else {
+      authError("Gagal memverifikasi. Coba lagi.");
+    }
+  } catch (e) {
+    authError("Gagal memverifikasi. Coba lagi.");
+  } finally {
+    authCodeVerifyBtn.disabled = false;
+  }
+});
+authCodeInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") authCodeVerifyBtn.click();
+});
+
+authUnlockBtn.addEventListener("click", async () => {
+  const pw = authPwInput.value;
+  const setup = authStatusCache && !authStatusCache.vaultExists;
+  if (!pw) {
+    authError("Password tidak boleh kosong.");
+    return;
+  }
+  if (setup) {
+    if (pw.length < 8) {
+      authError("Password minimal 8 karakter.");
+      return;
+    }
+    if (pw !== authPwConfirm.value) {
+      authError("Ulangan password tidak sama.");
+      return;
+    }
+  }
+  authError("");
+  authUnlockBtn.disabled = true;
+  try {
+    const r = await apiFetch("/auth/unlock", {
+      method: "POST",
+      body: JSON.stringify({ password: pw }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) {
+      authPwInput.value = "";
+      authPwConfirm.value = "";
+      await startApp();
+    } else if (j.error === "wrong_password") {
+      authError("Password salah. Coba lagi.");
+    } else if (j.error === "password_too_short") {
+      authError("Password minimal 8 karakter.");
+    } else if (j.error === "too_many_attempts" || j.error === "auth_incomplete") {
+      location.reload();
+    } else {
+      authError("Gagal membuka loker. Coba lagi.");
+    }
+  } catch (e) {
+    authError("Gagal membuka loker. Coba lagi.");
+  } finally {
+    authUnlockBtn.disabled = false;
+  }
+});
+authPwInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") authUnlockBtn.click();
+});
+authPwConfirm.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") authUnlockBtn.click();
+});
+
+lockBtn.addEventListener("click", async () => {
+  try {
+    await fetch(BASE + "/auth/lock", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+  } catch (e) {}
+  location.reload();
+});
+const svcNameEl = document.getElementById("svcName");
+const svcHostEl = document.getElementById("svcHost");
+const svcHostNoteEl = document.getElementById("svcHostNote");
+
+function setEngine(state, text) {
+  engineEl.classList.toggle("ok", state === "ok");
+  engineEl.classList.toggle("err", state === "err");
+  engineText.textContent = text;
+}
+function setStatus(text) { wsStatus.textContent = text; }
+
+const loadScript = (src) => new Promise((resolve, reject) => {
+  const script = document.createElement("script");
+  script.src = src;
+  script.onload = resolve;
+  script.onerror = () => reject(new Error("Gagal memuat " + src));
+  document.head.append(script);
+});
+
+/* Frame driver: one Scramjet frame plus the revive/retry logic.
+   Frame navigation can race the service worker. The SW keeps its
+   controller registry in memory only, so if it restarts (common on
+   phones under memory pressure while the WASM loads) the registry
+   is empty, shouldRoute misses, and the navigation falls through
+   to the Node server as an Express 404 page inside the frame.
+   Detect that page and re-navigate: the controller re-registers
+   itself when the SW revives. One guarded page reload is the last
+   resort for the case where the revive re-init was skipped. */
+const RELOAD_FLAG = "mxa_frame_reloaded";
+const drivers = [];
+
+function createDriver(iframeEl, hooks) {
+  let frame = null;
+  let navOk = false;
+  let navAttempts = 0;
+  let currentUrl = null;
+  let currentLabel = "";
+
+  function frameShowsServerError() {
+    try {
+      const doc = iframeEl.contentDocument;
+      const text = doc && doc.body ? (doc.body.innerText || "") : "";
+      return text.startsWith("Cannot GET") || text.includes("Internal Service Worker Error");
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function tryGo() {
+    navAttempts++;
+    frame.go(currentUrl);
+  }
+
+  iframeEl.addEventListener("load", () => {
+    let href = "";
+    try { href = iframeEl.contentWindow.location.href; } catch (e) {}
+    if (href === "about:blank") return;
+    setTimeout(() => {
+      if (!frameShowsServerError()) {
+        if (!navOk) {
+          navOk = true;
+          navAttempts = 0;
+          sessionStorage.removeItem(RELOAD_FLAG);
+          hooks.onLoaded(currentLabel);
+        }
+        return;
+      }
+      navOk = false;
+      if (navAttempts < 6) {
+        hooks.onStatus("Frame belum terhubung ke mesin, mencoba lagi...");
+        setTimeout(tryGo, 1500);
+      } else if (!sessionStorage.getItem(RELOAD_FLAG)) {
+        sessionStorage.setItem(RELOAD_FLAG, "1");
+        location.reload();
+      } else {
+        setEngine("err", "Mesin: gagal");
+        hooks.onStatus("Frame gagal terhubung ke mesin Scramjet. Ketuk Coba lagi.");
+        hooks.onFail();
+      }
+    }, 300);
+  });
+
+  const driver = {
+    attach(f) { frame = f; },
+    get ready() { return frame !== null; },
+    go(url, label) {
+      currentUrl = url;
+      currentLabel = label || url;
+      navAttempts = 0;
+      navOk = false;
+      hooks.onStatus("Memuat " + currentLabel + "...");
+      tryGo();
+    },
+    reload() {
+      if (frame && currentUrl) {
+        navAttempts = 0;
+        navOk = false;
+        frame.go(currentUrl);
+      }
+    },
+    checkRevive() {
+      if (frame && currentUrl && frameShowsServerError()) tryGo();
+    },
+    dispose() {
+      const i = drivers.indexOf(driver);
+      if (i >= 0) drivers.splice(i, 1);
+    },
+  };
+  drivers.push(driver);
+  return driver;
+}
+
+/* ---------- Warm frames: one iframe per Muse account ----------
+   At most maxWarm() frames stay in the DOM (3 normally, 2 in lite
+   mode); the least recently used one is dropped (its controller
+   and jar stay cached, so reopening the account is still fast).
+   Switching accounts just shows that account's frame: no reload. */
+function maxWarm() { return liteMode ? 2 : 3; }
+const sessions = new Map();
+let pendingNav = null;
+let museStarted = false;
+
+function showSession(s) {
+  for (const other of sessions.values()) other.iframe.hidden = other !== s;
+}
+function activeSession() { return sessions.get(activeId) || null; }
+
+function evictWarmSessions() {
+  while (sessions.size > maxWarm()) {
+    let oldest = null;
+    for (const s of sessions.values()) {
+      if (s.id === activeId) continue;
+      if (!oldest || s.lastUsed < oldest.lastUsed) oldest = s;
+    }
+    if (!oldest) break;
+    saveJarFor(oldest.id);
+    try { oldest.mo?.disconnect(); } catch (e) {}
+    oldest.driver.dispose();
+    oldest.iframe.remove();
+    sessions.delete(oldest.id);
+  }
+}
+
+async function ensureSession(acctId) {
+  let s = sessions.get(acctId);
+  if (s) {
+    s.lastUsed = Date.now();
+    showSession(s);
+    if (s.service === "muse") scheduleMarkRead(s);
+    else collectGmailStatus(s);
+    return s;
+  }
+  const acct = accounts.find(a => a.id === acctId);
+  const service = acctService(acct);
+  const svc = SERVICES[service];
+  const controller = await getController(acctId);
+  const iframe = document.createElement("iframe");
+  iframe.className = "ws-frame";
+  iframe.title = svc.host;
+  iframe.setAttribute("width", "100%");
+  iframe.setAttribute("height", "100%");
+  framesEl.append(iframe);
+  const driver = createDriver(iframe, {
+    onStatus: setStatus,
+    onLoaded: () => {
+      setStatus(svc.host + " dimuat lewat sg-main. Login dilakukan sendiri di frame ini.");
+      if (service === "muse") {
+        attachObserver(s);
+        scheduleCollect(s, 1500);
+      } else {
+        collectGmailStatus(s);
+      }
+      saveJarFor(acctId);
+    },
+    onFail: () => { retryBtn.hidden = false; },
+  });
+  driver.attach(controller.createFrame(iframe));
+  s = { id: acctId, service, controller, iframe, driver, lastUsed: Date.now(), mo: null, collectTimer: null, actionId: null };
+  sessions.set(acctId, s);
+  evictWarmSessions();
+  showSession(s);
+  driver.go(svc.url, svc.host);
+  return s;
+}
+
+function switchAccount(id) {
+  activeId = id;
+  lastAccountSwitchAt = Date.now();
+  localStorage.setItem(activeLsKey(shellService), activeId);
+  renderAccounts();
+  renderMonitor(activeId);
+  if (museStarted && engineCtx) {
+    ensureSession(activeId).catch((e) => setStatus("Gagal menyiapkan frame akun: " + e.message));
+  }
+}
+
+function cleanupAccount(id) {
+  const s = sessions.get(id);
+  if (s) {
+    try { s.mo?.disconnect(); } catch (e) {}
+    s.driver.dispose();
+    s.iframe.remove();
+    sessions.delete(id);
+  }
+  controllers.delete(id);
+  lastSavedJar.delete(id);
+  lastSynced.delete(id);
+  jarDelete(id);
+  try {
+    localStorage.removeItem(LS_MONITOR(id));
+    localStorage.removeItem(LS_BASELINE(id));
+    localStorage.removeItem(LS_GMAIL(id));
+  } catch (e) {}
+}
+
+/* ---------- Observer: reads real muse.ai data from the frame ----------
+   The proxied frame is same-origin with this shell, so the
+   observer runs from the parent against the frame window: fetch
+   calls made on the frame window travel through Scramjet like
+   the app's own requests. Mirrors Muse Multi: subscription via
+   the fetchSubscriptionAction Server Action (action ID found by
+   scanning the app's /_next/static/ scripts, with a hardcoded
+   fallback), VM status via /api/session, approvals and scheduled
+   tasks from the status panel DOM, unread from assistant message
+   counts, identity from document.title. Every read is defensive:
+   missing data stays null and the monitor says so. */
+const LS_MONITOR = (id) => "mxa_monitor_" + id;
+const LS_BASELINE = (id) => "mxa_unread_base_" + id;
+const LS_ACTION_ID = "mxa_action_id";
+const FALLBACK_ACTION_ID = "406cd44441421b58cea8309747129141947de9f499";
+
+function extractBalanced(text, start) {
+  let depth = 0, inStr = false, esc = false;
+  for (let i = start; i < text.length; i++) {
+    const ch = text[i];
+    if (inStr) {
+      if (esc) esc = false;
+      else if (ch === "\\") esc = true;
+      else if (ch === '"') inStr = false;
+    } else if (ch === '"') inStr = true;
+    else if (ch === "{") depth++;
+    else if (ch === "}") {
+      depth--;
+      if (depth === 0) return text.slice(start, i + 1);
+    }
+  }
+  return null;
+}
+
+function findSubscription(text) {
+  // Primary: line-based RSC parse, same as Muse Multi's parseRscText:
+  // each flight line is "id:{json}"; the subscription object lives
+  // under a top-level "subscription" key on one of those lines.
+  if (text.includes('"subscription"')) {
+    for (const rawLine of text.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      const colonIdx = line.indexOf(":");
+      const jsonPart = colonIdx > 0 && colonIdx <= 4 ? line.slice(colonIdx + 1) : line;
+      if (jsonPart.charAt(0) !== "{") continue;
+      try {
+        const parsed = JSON.parse(jsonPart);
+        if (parsed && parsed.subscription && typeof parsed.subscription === "object") {
+          return parsed.subscription;
+        }
+      } catch (e) {}
+    }
+  }
+  // Fallback: balanced-brace scan around "percentUsed". Prefer an
+  // enclosing object that also carries the topup fields instead of
+  // the first small object that parses, so topup data is not lost.
+  const marker = text.indexOf('"percentUsed"');
+  if (marker < 0) return null;
+  const starts = [];
+  for (let i = marker - 1; i >= 0 && starts.length < 40; i--) {
+    if (text[i] === "{") starts.push(i);
+  }
+  let best = null;
+  for (const s of starts) {
+    const chunk = extractBalanced(text, s);
+    if (!chunk) continue;
+    try {
+      const obj = JSON.parse(chunk);
+      const sub = obj.subscription || obj;
+      if (sub && sub.usage && typeof sub.usage.percentUsed === "number") {
+        if (!best) best = sub;
+        if (sub.topupRowValueLabel != null || sub.topupBalance != null || sub.topupTotal != null || sub.topupRowLabel != null) return sub;
+      } else if (!best && obj && typeof obj.percentUsed === "number") {
+        best = { usage: obj };
+      }
+    } catch (e) {}
+  }
+  return best;
+}
+
+async function discoverActionId(fw) {
+  const srcs = [...fw.document.querySelectorAll("script[src]")]
+    .map((s) => s.getAttribute("src") || "")
+    .filter((src) => src.includes("/_next/static/"))
+    .slice(0, 24);
+  for (const src of srcs) {
+    try {
+      const r = await fw.fetch(src);
+      if (!r.ok) continue;
+      const text = await r.text();
+      const idx = text.indexOf("fetchSubscriptionAction");
+      if (idx < 0) continue;
+      const win = text.slice(Math.max(0, idx - 300), idx + 300);
+      const m = /[0-9a-f]{40,42}/.exec(win);
+      if (m) return m[0];
+    } catch (e) {}
+  }
+  return null;
+}
+
+async function fetchSubscription(fw, session) {
+  const tryPost = async (id) => {
+    const r = await fw.fetch("/", {
+      method: "POST",
+      headers: {
+        "Next-Action": id,
+        "Accept": "text/x-component",
+        "Content-Type": "text/plain;charset=UTF-8",
+      },
+      body: '[{"includeAgreement":false}]',
+    });
+    if (!r.ok) return null;
+    return findSubscription(await r.text());
+  };
+  const known = session.actionId || localStorage.getItem(LS_ACTION_ID);
+  if (known) {
+    const sub = await tryPost(known).catch(() => null);
+    if (sub) return sub;
+  }
+  const found = await discoverActionId(fw).catch(() => null);
+  if (found && found !== known) {
+    const sub = await tryPost(found).catch(() => null);
+    if (sub) {
+      session.actionId = found;
+      try { localStorage.setItem(LS_ACTION_ID, found); } catch (e) {}
+      return sub;
+    }
+  }
+  if (FALLBACK_ACTION_ID !== known && FALLBACK_ACTION_ID !== found) {
+    const sub = await tryPost(FALLBACK_ACTION_ID).catch(() => null);
+    if (sub) {
+      session.actionId = FALLBACK_ACTION_ID;
+      return sub;
+    }
+  }
+  return null;
+}
+
+function countAssistantMessages(doc) {
+  const sels = [
+    '[data-testid*="assistant-message"]',
+    '[data-message-role="assistant"]',
+    '[data-role="assistant"]',
+  ];
+  for (const sel of sels) {
+    const n = doc.querySelectorAll(sel).length;
+    if (n > 0) return n;
+  }
+  return null;
+}
+
+async function collectObserver(session) {
+  const out = { ts: Date.now(), state: "error" };
+  const finish = () => {
+    try { localStorage.setItem(LS_MONITOR(session.id), JSON.stringify(out)); } catch (e) {}
+    if (session.id === activeId) renderMonitor(session.id);
+    scheduleServerSync(session.id);
+    return out;
+  };
+  let fw = null;
+  try {
+    fw = session.iframe.contentWindow;
+    void fw.document;
+  } catch (e) { return finish(); }
+  if (!fw || !fw.document) return finish();
+  try {
+    const bodyText = fw.document.body ? (fw.document.body.innerText || "") : "";
+    if (bodyText.startsWith("Cannot GET") || bodyText.includes("Internal Service Worker Error")) {
+      return finish();
+    }
+  } catch (e) {}
+  try {
+    const m = /Chat\s*[\u2014\u2013-]\s*(.+)$/.exec(fw.document.title || "");
+    if (m) out.identity = m[1].trim();
+  } catch (e) {}
+  try {
+    const r = await fw.fetch("/api/session", { headers: { accept: "application/json" } });
+    if (r.status === 401) {
+      out.state = "loggedout";
+      return finish();
+    }
+    if (r.ok) {
+      const j = await r.json();
+      // Muse Multi reads vm_state || status; also accept nested
+      // vm.state/vm.status. Skip a literal "unknown" when another
+      // field carries a real value.
+      const vmCandidates = [
+        j.vm_state, j.status, j.state,
+        j.vm && j.vm.state, j.vm && j.vm.status,
+        j.session && j.session.vm_state, j.session && j.session.status,
+      ].filter((v) => typeof v === "string" && v.trim());
+      out.vmState = vmCandidates.find((v) => v.trim().toLowerCase() !== "unknown") || vmCandidates[0] || null;
+      out.vmName = j.vm_name || (j.vm && j.vm.name) || (j.session && j.session.vm_name) || j.vm_id || null;
+      out.state = "ok";
+    }
+  } catch (e) {}
+  try {
+    const sub = await fetchSubscription(fw, session);
+    if (sub) {
+      out.percent = sub.usage && typeof sub.usage.percentUsed === "number" ? sub.usage.percentUsed : null;
+      if (out.percent == null && typeof sub.usageRowValueLabel === "string") {
+        const wm = /(\d{1,3})\s*%/.exec(sub.usageRowValueLabel);
+        if (wm) out.percent = Number(wm[1]);
+      }
+      out.resetsAt = sub.usage ? (sub.usage.resetsAt ?? null) : null;
+      out.tier = sub.tier ? (sub.tier.name ?? null) : null;
+      out.topupLabel = sub.topupRowValueLabel ?? null;
+      out.topupBalance = sub.topupBalance ?? null;
+      out.topupTotal = sub.topupTotal ?? null;
+      out.statusSubtitle = sub.statusSubtitle ?? null;
+      // Topup percent/left text, mirroring Muse Multi's
+      // parseSubscriptionObject: "NN% used (… left)" label first,
+      // then balance/total math.
+      out.topupPercent = null;
+      out.topupLeft = null;
+      if (typeof sub.topupRowValueLabel === "string" && sub.topupRowValueLabel.trim()) {
+        const am = /(\d{1,3})\s*%\s*used(?:\s*\(([^)]+)\))?/i.exec(sub.topupRowValueLabel);
+        if (am) {
+          out.topupPercent = Number(am[1]);
+          if (am[2]) out.topupLeft = am[2].trim();
+        }
+      }
+      if (out.topupPercent == null && typeof sub.topupTotal === "number" && sub.topupTotal > 0 && typeof sub.topupBalance === "number") {
+        out.topupPercent = Math.max(0, Math.min(100, Math.round((1 - sub.topupBalance / sub.topupTotal) * 100)));
+      }
+      out.topupPermanent = !!(
+        (typeof sub.topupTotal === "number" && sub.topupTotal > 0) ||
+        (typeof sub.topupBalance === "number" && sub.topupBalance > 0) ||
+        (typeof sub.topupRowLabel === "string" && sub.topupRowLabel.trim())
+      );
+      if (out.state !== "ok") out.state = "ok";
+    }
+  } catch (e) {}
+  if (out.percent == null || (out.topupPercent == null && !out.topupLabel && out.topupBalance == null)) {
+    try {
+      const txt = fw.document.body ? (fw.document.body.innerText || "") : "";
+      if (out.percent == null) {
+        const um = /usage[^%]{0,120}?(\d{1,3})\s*%/i.exec(txt) || /(\d{1,3})\s*%[^%]{0,40}?(used|usage)/i.exec(txt);
+        if (um) {
+          out.percent = Number(um[1]);
+          out.percentFromDom = true;
+          if (out.state !== "ok") out.state = "ok";
+        }
+      }
+      // DOM fallback for additional tokens, mirroring Muse Multi's
+      // extractDomUsage: read the "Additional tokens" block only.
+      if (out.topupPercent == null && !out.topupLabel && out.topupBalance == null) {
+        const addIdx = txt.search(/additional\s+tokens/i);
+        if (addIdx >= 0) {
+          const addText = txt.slice(addIdx, addIdx + 600);
+          const apm = /(\d{1,3})\s*%\s*used(?:\s*\(([^)]+)\))?/i.exec(addText);
+          if (apm) {
+            out.topupPercent = Number(apm[1]);
+            if (apm[2]) out.topupLeft = apm[2].trim();
+          }
+          if (!out.topupLeft) {
+            const alm = /\(([^)]*(?:left|tokens)[^)]*)\)/i.exec(addText);
+            if (alm) out.topupLeft = alm[1].trim();
+          }
+          if (/never\s+expires/i.test(addText)) out.topupPermanent = true;
+          if (out.topupPercent != null && out.state !== "ok") out.state = "ok";
+        }
+      }
+    } catch (e) {}
+  }
+  try {
+    const panel = fw.document.querySelector('[data-testid="hatch-status-panel-sliding-surface"]');
+    if (panel) {
+      const ptxt = panel.innerText || "";
+      // Muse Multi: "Approvals (n)" / "Approvals n"; panel present
+      // without a count means zero pending.
+      const am = /Approvals?\s*\(?(\d+)\)?/i.exec(ptxt);
+      out.approvals = am ? Number(am[1]) : 0;
+      // Scheduled tasks: Muse Multi counts items under the
+      // "Scheduled tasks" heading; also accept "N scheduled task(s)".
+      let sched = null;
+      const headings = panel.querySelectorAll("h3");
+      for (const h of headings) {
+        if (!/scheduled tasks?/i.test(h.textContent || "")) continue;
+        const nextEl = h.nextElementSibling;
+        if (nextEl) {
+          const items = [...nextEl.querySelectorAll('li, [role="listitem"], p')]
+            .filter((el) => (el.textContent || "").trim());
+          if (items.length) sched = items.length;
+        }
+        break;
+      }
+      if (sched == null) {
+        const sm = /(\d+)\s+scheduled tasks?/i.exec(ptxt) || /scheduled tasks?\D{0,20}?(\d+)/i.exec(ptxt);
+        if (sm) sched = Number(sm[1]);
+      }
+      if (sched != null) out.scheduled = sched;
+    }
+  } catch (e) {}
+  try {
+    const count = countAssistantMessages(fw.document);
+    if (count != null) {
+      const base = Number(localStorage.getItem(LS_BASELINE(session.id)) || 0);
+      out.msgCount = count;
+      out.unread = Math.max(0, count - base);
+    }
+  } catch (e) {}
+  return finish();
+}
+
+function scheduleCollect(session, delay) {
+  clearTimeout(session.collectTimer);
+  session.collectTimer = setTimeout(() => collectObserver(session), delay);
+}
+
+function scheduleMarkRead(session) {
+  setTimeout(() => {
+    try {
+      const n = countAssistantMessages(session.iframe.contentWindow.document);
+      if (n != null) localStorage.setItem(LS_BASELINE(session.id), String(n));
+    } catch (e) {}
+  }, 1200);
+}
+
+function attachObserver(session) {
+  try { session.mo?.disconnect(); } catch (e) {}
+  session.mo = null;
+  let fw = null;
+  try { fw = session.iframe.contentWindow; } catch (e) {}
+  if (!fw || !fw.document || !fw.document.body) return;
+  let lastCount = null;
+  let lastPanel = false;
+  try { lastCount = countAssistantMessages(fw.document); } catch (e) {}
+  try { lastPanel = !!fw.document.querySelector('[data-testid="hatch-status-panel-sliding-surface"]'); } catch (e) {}
+  try {
+    const mo = new fw.MutationObserver(() => {
+      let panelNow = false;
+      try { panelNow = !!fw.document.querySelector('[data-testid="hatch-status-panel-sliding-surface"]'); } catch (e) {}
+      if (panelNow && !lastPanel) scheduleCollect(session, 1500);
+      lastPanel = panelNow;
+      let n = null;
+      try { n = countAssistantMessages(fw.document); } catch (e) {}
+      if (n == null) return;
+      if (lastCount != null && n > lastCount) scheduleCollect(session, 3000);
+      lastCount = n;
+    });
+    mo.observe(fw.document.body, { childList: true, subtree: true });
+    session.mo = mo;
+  } catch (e) {}
+}
+
+/* ---------- Fase 4: status sesi Gmail ----------
+   Dibaca parent-side dari frame akun Gmail, sama seperti
+   observer Muse: frame hasil proxy satu origin dengan shell.
+   Yang dibaca hanya judul halaman dan ada/tidaknya formulir
+   login, jadi statusnya jujur dan terbatas: "Login terbaca"
+   bila judul memuat alamat email, "Belum login" bila formulir
+   login Google tampil, selain itu "Tidak terbaca". Status ini
+   hanya disimpan lokal untuk tampilan; ke vault server akun
+   Gmail selalu mengirim monitor null. */
+const LS_GMAIL = (id) => "mxa_gmail_" + id;
+
+function readGmailFrame(session) {
+  const out = { ts: Date.now(), state: "unknown", email: null };
+  try {
+    const fw = session.iframe.contentWindow;
+    const title = fw.document.title || "";
+    const em = /([\w.+-]+@[\w-]+\.[\w.]+)/.exec(title);
+    if (em) {
+      out.state = "loggedin";
+      out.email = em[1];
+      return out;
+    }
+    const doc = fw.document;
+    const hasLoginForm = !!doc.querySelector('input[type="password"], input[type="email"]');
+    const loginTitle = /sign in|masuk|akun google|google accounts/i.test(title);
+    if (hasLoginForm || loginTitle) out.state = "loggedout";
+  } catch (e) {}
+  return out;
+}
+
+function collectGmailStatus(session) {
+  const out = readGmailFrame(session);
+  try { localStorage.setItem(LS_GMAIL(session.id), JSON.stringify(out)); } catch (e) {}
+  if (session.id === activeId && shellService === "gmail") renderGmailStatus(session.id);
+  return out;
+}
+
+function renderGmailStatus(acctId) {
+  let data = null;
+  try { data = JSON.parse(localStorage.getItem(LS_GMAIL(acctId)) || "null"); } catch (e) {}
+  const set = (id, v) => { document.getElementById(id).textContent = v; };
+  if (!data) {
+    set("gmStateVal", "-");
+    set("gmStateSub", "Belum ada data. Buka workspace akun ini.");
+    set("gmEmailVal", "-");
+    set("gmEmailSub", "Dari judul halaman frame");
+    set("gmCheckedVal", "-");
+    set("monState", "Belum diperbarui");
+    return;
+  }
+  const when = "Diperbarui " + fmtTime(data.ts);
+  if (data.state === "loggedin") {
+    set("gmStateVal", "Login terbaca");
+    set("gmStateSub", "Judul halaman frame memuat alamat akun ini.");
+    set("gmEmailVal", data.email || "-");
+    set("gmEmailSub", "Dari judul halaman frame");
+    set("monState", "Login terbaca · " + when);
+  } else if (data.state === "loggedout") {
+    set("gmStateVal", "Belum login");
+    set("gmStateSub", "Formulir login Google tampil di frame akun ini.");
+    set("gmEmailVal", "-");
+    set("gmEmailSub", "Belum ada alamat terbaca");
+    set("monState", "Belum login · " + when);
+  } else {
+    set("gmStateVal", "Tidak terbaca");
+    set("gmStateSub", "Frame belum menunjukkan status login yang jelas.");
+    set("gmEmailVal", "-");
+    set("gmEmailSub", "Belum ada alamat terbaca");
+    set("monState", "Tidak terbaca · " + when);
+  }
+  set("gmCheckedVal", fmtTime(data.ts));
+}
+
+/* ---------- Monitor rendering ---------- */
+function fmtTime(ts) {
+  return new Date(ts).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+}
+function fmtReset(v) {
+  if (v == null) return null;
+  const d = typeof v === "number" ? new Date(v < 1e12 ? v * 1000 : v) : new Date(v);
+  if (isNaN(d.getTime())) return null;
+  return d.toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+}
+function vmLabel(s) {
+  if (!s) return "-";
+  const map = { live: "Berjalan", running: "Berjalan", active: "Berjalan", sleeping: "Tidur", sleep: "Tidur", idle: "Tidur", paused: "Jeda", stopped: "Berhenti", starting: "Menyiapkan", error: "Bermasalah", failed: "Bermasalah", dead: "Bermasalah" };
+  return map[String(s).toLowerCase()] || String(s);
+}
+
+function renderMonitor(acctId) {
+  if (shellService === "gmail") { renderGmailStatus(acctId); return; }
+  let data = null;
+  try { data = JSON.parse(localStorage.getItem(LS_MONITOR(acctId)) || "null"); } catch (e) {}
+  const set = (id, v) => { document.getElementById(id).textContent = v; };
+  const bar = document.getElementById("monQuotaBar");
+  if (!data) {
+    set("monQuotaVal", "-"); bar.style.width = "0";
+    set("monQuotaSub", "Belum ada data. Buka workspace akun ini.");
+    set("monTopupVal", "-"); set("monTopupSub", "Belum ada data");
+    set("monVmVal", "-"); set("monVmSub", "Belum ada data");
+    set("monApprVal", "-"); set("monApprSub", "Belum ada data");
+    set("monUnreadVal", "-"); set("monUnreadSub", "Belum ada data");
+    set("monState", "Belum diperbarui");
+    return;
+  }
+  const when = "Diperbarui " + fmtTime(data.ts);
+  if (data.state === "loggedout") {
+    set("monQuotaVal", "-"); bar.style.width = "0";
+    set("monQuotaSub", "Belum login di frame akun ini.");
+    set("monTopupVal", "-"); set("monTopupSub", "Belum login");
+    set("monVmVal", "-"); set("monVmSub", "Belum login");
+    set("monApprVal", "-"); set("monApprSub", "Belum login");
+    set("monUnreadVal", "-"); set("monUnreadSub", "Belum login");
+    set("monState", "Belum login · " + when);
+    return;
+  }
+  if (typeof data.percent === "number") {
+    set("monQuotaVal", Math.round(data.percent) + "%");
+    bar.style.width = Math.max(0, Math.min(100, data.percent)) + "%";
+    const parts = [];
+    if (data.tier) parts.push("Paket " + data.tier);
+    const rst = fmtReset(data.resetsAt);
+    if (rst) parts.push("Reset " + rst);
+    if (data.statusSubtitle) parts.push(data.statusSubtitle);
+    set("monQuotaSub", parts.join(" · ") || "Kuota mingguan terpakai");
+  } else {
+    set("monQuotaVal", "-"); bar.style.width = "0";
+    set("monQuotaSub", data.state === "error" ? "Gagal membaca data dari frame." : "Kuota tidak terbaca dari frame.");
+  }
+  if (typeof data.topupPercent === "number") {
+    set("monTopupVal", data.topupPercent + "%");
+    set("monTopupSub", data.topupLeft || "Token tambahan terpakai");
+  } else if (data.topupLabel) {
+    set("monTopupVal", data.topupLabel);
+    set("monTopupSub", "Token tambahan");
+  } else if (data.topupBalance != null) {
+    set("monTopupVal", data.topupTotal != null ? data.topupBalance + " / " + data.topupTotal : String(data.topupBalance));
+    set("monTopupSub", "Token tambahan");
+  } else {
+    set("monTopupVal", "-");
+    set("monTopupSub", "Tidak terbaca");
+  }
+  set("monVmVal", vmLabel(data.vmState));
+  set("monVmSub", data.vmName || "Mesin akun ini");
+  if (typeof data.approvals === "number") {
+    set("monApprVal", String(data.approvals));
+    set("monApprSub", "Menunggu persetujuan");
+  } else {
+    set("monApprVal", "-");
+    set("monApprSub", "Tidak terbaca di panel");
+  }
+  if (typeof data.unread === "number") {
+    set("monUnreadVal", String(data.unread));
+    set("monUnreadSub", "Pesan asisten baru");
+  } else {
+    set("monUnreadVal", "-");
+    set("monUnreadSub", "Tidak terbaca");
+  }
+  set("monState", data.state === "error"
+    ? "Gagal membaca · " + when
+    : (data.identity ? data.identity + " · " : "") + when);
+}
+
+const monRefreshBtn = document.getElementById("monRefreshBtn");
+monRefreshBtn.addEventListener("click", async () => {
+  const s = activeSession();
+  if (!s) { renderMonitor(activeId); return; }
+  monRefreshBtn.disabled = true;
+  try {
+    if (shellService === "gmail") collectGmailStatus(s);
+    else await collectObserver(s);
+  } finally { monRefreshBtn.disabled = false; }
+});
+
+/* ---------- Generic service workspace ---------- */
+let svcDriver = null;
+let svcDriverUrl = null;
+async function ensureServiceDriver() {
+  if (!svcDriver) {
+    const controller = await getController(SERVICE_KEY);
+    svcDriver = createDriver(svcFrameEl, {
+      onStatus: (t) => { svcStatus.textContent = t; },
+      onLoaded: (label) => { svcStatus.textContent = label + " dimuat lewat sg-main. Login dilakukan sendiri di frame ini."; },
+      onFail: () => { svcRetryBtn.hidden = false; },
+    });
+    svcDriver.attach(controller.createFrame(svcFrameEl));
+  }
+  return svcDriver;
+}
+
+function openShell(service) {
+  shellService = service;
+  activeId = ensureServiceActive(service);
+  showView("muse");
+  saveLastService(service);
+  document.getElementById("wsAddr").textContent = SERVICES[service].host;
+  document.getElementById("wsNoteHost").textContent = SERVICES[service].host;
+  setMonitor(monOpen);
+  renderAccounts();
+  renderMonitor(activeId);
+  museStarted = true;
+  ensureBoot();
+  const start = () => ensureSession(activeId).catch((e) => setStatus("Gagal menyiapkan frame akun: " + e.message));
+  if (engineCtx) start();
+  else pendingNav = start;
+}
+
+function openService(id, svc) {
+  showView("service");
+  saveLastService(id);
+  ensureBoot();
+  svcNameEl.textContent = svc.name;
+  svcHostEl.textContent = svc.host;
+  svcHostNoteEl.textContent = svc.host;
+  svcFrameEl.title = svc.name;
+  const start = async () => {
+    const driver = await ensureServiceDriver();
+    if (svcDriverUrl !== svc.url) {
+      svcDriverUrl = svc.url;
+      driver.go(svc.url, svc.host);
+    }
+  };
+  if (engineCtx) start().catch((e) => { svcStatus.textContent = "Gagal menyiapkan frame: " + e.message; });
+  else pendingNav = start;
+}
+
+let bootPromise = null;
+function ensureBoot() {
+  if (!bootPromise) bootPromise = boot().catch(reportBootError);
+  return bootPromise;
+}
+
+async function boot() {
+  const registration = await navigator.serviceWorker.register(BASE + "/sw.js", {
+    scope: BASE + "/",
+    updateViaCache: "none",
+  });
+  await navigator.serviceWorker.ready;
+  if (!navigator.serviceWorker.controller) {
+    await new Promise((resolve) =>
+      navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true })
+    );
+  }
+  const serviceworker = navigator.serviceWorker.controller ?? registration.active;
+  if (!serviceworker) throw new Error("Service worker tidak aktif");
+
+  for (const src of [
+    BASE + "/scram/scramjet.js",
+    BASE + "/controller/controller.api.js",
+    BASE + "/utils/scramjet-utils.js",
+  ]) {
+    await loadScript(src);
+  }
+
+  const api = window.$scramjetController;
+  const { default: LibcurlClient } = await import(BASE + "/libcurl/index.mjs");
+  engineCtx = { api, LibcurlClient, serviceworker };
+
+  setInterval(() => {
+    navigator.serviceWorker.controller?.postMessage("keepalive");
+  }, 15000);
+  setInterval(saveAllJars, 15000);
+  setInterval(() => {
+    if (currentView !== "muse") return;
+    /* Mode ringan: lewati putaran refresh ini bila akun baru saja
+       diganti, supaya pengumpulan data monitor tidak berebut
+       siklus dengan pindah akun. Putaran berikutnya tetap jalan. */
+    if (liteMode && Date.now() - lastAccountSwitchAt < 10000) return;
+    const s = activeSession();
+    if (!s) return;
+    if (shellService === "gmail") collectGmailStatus(s);
+    else collectObserver(s);
+  }, 60000);
+
+  setEngine("ok", "Mesin: siap");
+  if (!museStarted) setStatus("Mesin siap. Pilih layanan untuk mulai.");
+  svcStatus.textContent = "Mesin siap. Pilih layanan untuk mulai.";
+
+  navigator.serviceWorker.addEventListener("message", (e) => {
+    if (e.data && e.data.$controller$swrevive) {
+      setTimeout(() => drivers.forEach((d) => d.checkRevive()), 800);
+    }
+  });
+
+  if (pendingNav) {
+    const run = pendingNav;
+    pendingNav = null;
+    run();
+  }
+}
+
+document.getElementById("backBtn").addEventListener("click", () => activeSession()?.iframe.contentWindow?.history.back());
+document.getElementById("fwdBtn").addEventListener("click", () => activeSession()?.iframe.contentWindow?.history.forward());
+document.getElementById("reloadBtn").addEventListener("click", () => activeSession()?.driver.reload());
+retryBtn.addEventListener("click", () => location.reload());
+
+document.getElementById("svcBackBtn").addEventListener("click", () => svcFrameEl.contentWindow?.history.back());
+document.getElementById("svcFwdBtn").addEventListener("click", () => svcFrameEl.contentWindow?.history.forward());
+document.getElementById("svcReloadBtn").addEventListener("click", () => { if (svcDriver) svcDriver.reload(); });
+svcRetryBtn.addEventListener("click", () => location.reload());
+
+renderMonitor(activeId);
+
+/* Fase 3: mesin Scramjet baru dinyalakan sesudah loker terbuka
+   (initAuth memanggil startApp, yang memanggil boot). */
+initAuth();
+
+/* ---------- Motion extras: GSAP + Lottie, both self-hosted and
+   strictly optional. The page works fully without them.
+   Round 5 split of duties: GSAP only does the entrance stagger
+   and view transitions. All living motion (brand-mark emblems,
+   the Muse mascot, the hero cat) is Lottie vector animation
+   authored in the JSON files under vendor/, so the marks move
+   as animation, not as DOM tweens. ---------- */
+let animPaused = false;
+const lottiePlayers = [];
+
+/* Fase 5: GSAP dimuat setelah first paint (idle), bukan
+   memblokir tampilnya shell + layar loker. */
+function initGsap() {
+  loadScript(BASE + "/vendor/gsap.min.js").then(() => {
+    if (!window.gsap || reducedMotion) return;
+    /* Entrance stagger purpose: cards arrive in reading order so the
+       eye lands on Muse first, then the rest (MOTION 2). Dilewati
+       di mode ringan. */
+    if (!liteMode && currentView === "launcher") {
+      window.gsap.from(".svc-card", {
+        opacity: 0, y: 14, duration: 0.45, stagger: 0.06, ease: "power2.out", clearProps: "all",
+      });
+    }
+  }).catch(() => { /* GSAP is an enhancement only */ });
+}
+if ("requestIdleCallback" in window) requestIdleCallback(initGsap, { timeout: 2500 });
+else setTimeout(initGsap, 800);
+
+/* Every slot pairs a canvas with a static fallback (inline SVG logo
+   or an illustration WebP). The canvas only replaces the fallback
+   after the player renders a real frame, so a failed WASM load or
+   a bad JSON never leaves an empty emblem. Round 7: hero cat and
+   Muse mascot are generated illustrations animated as Lottie image
+   layers (bob/tilt/squash on a parent null, blink by swapping the
+   open/closed image layers); their fallbacks are the same
+   illustrations, static. */
+const LOTTIE_SLOTS = [
+  { canvas: "lottieCanvas", slot: "heroEmblem", src: "/vendor/lottie-cat-img-v2.json" },
+  { canvas: "lottieMascot", slot: "slotMascot", src: "/vendor/lottie-mascot-img-v2.json" },
+  { canvas: "lottieMuseMark", slot: "slotMuseMark", src: "/vendor/lottie-logo-muse.json" },
+  { canvas: "lottieClaude", slot: "slotClaude", src: "/vendor/lottie-logo-claude.json" },
+  { canvas: "lottieOpenAI", slot: "slotOpenAI", src: "/vendor/lottie-logo-openai.json" },
+  { canvas: "lottieGemini", slot: "slotGemini", src: "/vendor/lottie-logo-gemini.json" },
+  { canvas: "lottieGmail", slot: "slotGmail", src: "/vendor/lottie-logo-gmail.json" },
+  { canvas: "lottieBebas", slot: "slotBebas", src: "/vendor/orbit-pulse.json", speed: 0.7 },
+];
+
+function setLottiePlaying(on) {
+  for (const p of lottiePlayers) {
+    try { if (on) p.play(); else p.pause(); } catch (e) {}
+  }
+}
+
+let lottieStarted = false;
+function initLotties() {
+  if (reducedMotion || lottieStarted) return;
+  lottieStarted = true;
+  import(BASE + "/vendor/dotlottie/index.js").then((mod) => {
+    mod.DotLottie.setWasmUrl(BASE + "/vendor/dotlottie/dotlottie-player.wasm");
+    for (const cfg of LOTTIE_SLOTS) {
+      const canvas = document.getElementById(cfg.canvas);
+      const box = document.getElementById(cfg.slot);
+      if (!canvas || !box) continue;
+      const player = new mod.DotLottie({
+        canvas,
+        src: BASE + cfg.src,
+        autoplay: true,
+        loop: true,
+        speed: cfg.speed || 1,
+      });
+      let shown = false;
+      const show = () => {
+        if (shown) return;
+        shown = true;
+        lottiePlayers.push(player);
+        box.classList.add("lottie-on");
+        if (animPaused || currentView !== "launcher") { try { player.pause(); } catch (e) {} }
+      };
+      player.addEventListener("load", show);
+      player.addEventListener("frame", show);
+      player.addEventListener("loadError", () => { /* static fallback stays */ });
+    }
+  }).catch(() => { /* static fallbacks stay */ });
+}
+/* Mode ringan menunda player Lottie (WASM + JSON besar) sampai
+   interaksi pertama atau 10 detik; fallback statis tetap tampil.
+   Mode normal: idle seperti sebelumnya. */
+if (liteMode) {
+  window.addEventListener("pointerdown", initLotties, { once: true });
+  window.addEventListener("keydown", initLotties, { once: true });
+  setTimeout(initLotties, 10000);
+} else if ("requestIdleCallback" in window) requestIdleCallback(initLotties, { timeout: 3000 });
+else setTimeout(initLotties, 1200);
+
+const animToggle = document.getElementById("animToggle");
+animToggle.addEventListener("click", () => {
+  animPaused = !animPaused;
+  document.body.classList.toggle("anim-paused", animPaused);
+  animToggle.setAttribute("aria-pressed", animPaused ? "true" : "false");
+  animToggle.querySelector("span").textContent = animPaused ? "Putar animasi" : "Jeda animasi";
+  setLottiePlaying(!animPaused);
+});
+
+/* ---------- Toggle mode ringan (fase 5) ---------- */
+const liteToggle = document.getElementById("liteToggle");
+function applyLiteMode() {
+  document.body.classList.toggle("lite-mode", liteMode);
+  liteToggle.setAttribute("aria-pressed", liteMode ? "true" : "false");
+}
+liteToggle.addEventListener("click", () => {
+  liteMode = !liteMode;
+  try { localStorage.setItem(LITE_LS_KEY, liteMode ? "1" : "0"); } catch (e) {}
+  applyLiteMode();
+  /* Menyalakan mode ringan langsung memangkas frame hangat ke 2. */
+  if (liteMode) evictWarmSessions();
+});
+applyLiteMode();
+
+/* ---------- Layar penuh workspace (fase 5) ----------
+   Panel workspace (bukan iframe saja) yang masuk fullscreen,
+   supaya ws-bar tetap terlihat dan tombol keluar selalu ada.
+   Bila API tidak tersedia atau ditolak, pesan jujur tampil di
+   baris status shell. */
+const FS_ENTER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+const FS_EXIT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
+const fsBtn = document.getElementById("fsBtn");
+const svcFsBtn = document.getElementById("svcFsBtn");
+function fsElement() {
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+function syncFsButtons() {
+  const on = !!fsElement();
+  for (const btn of [fsBtn, svcFsBtn]) {
+    if (!btn) continue;
+    btn.innerHTML = (on ? FS_EXIT_SVG : FS_ENTER_SVG) + "<span>" + (on ? "Keluar layar penuh" : "Layar penuh") + "</span>";
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+}
+function toggleFullscreen(btn, report) {
+  const panel = btn.closest(".workspace");
+  if (!panel) return;
+  if (fsElement()) {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exit) exit.call(document);
+    return;
+  }
+  const req = panel.requestFullscreen || panel.webkitRequestFullscreen;
+  if (!req) { report("Layar penuh tidak didukung browser ini."); return; }
+  try {
+    const p = req.call(panel);
+    if (p && typeof p.catch === "function") {
+      p.catch(() => report("Layar penuh ditolak browser ini."));
+    }
+  } catch (e) {
+    report("Layar penuh tidak didukung browser ini.");
+  }
+}
+fsBtn.addEventListener("click", () => toggleFullscreen(fsBtn, setStatus));
+svcFsBtn.addEventListener("click", () => toggleFullscreen(svcFsBtn, (t) => { svcStatus.textContent = t; }));
+document.addEventListener("fullscreenchange", syncFsButtons);
+document.addEventListener("webkitfullscreenchange", syncFsButtons);
+</script>
+
+<script>
+(function(){
+  var chips=document.getElementById('chips');
+  var actions=document.getElementById('acctActions');
+  if(!chips) return;
+  var pill=document.createElement('button');
+  pill.id='acctPill'; pill.type='button';
+  pill.innerHTML='<span class="pill-dot"></span><span id="acctPillName">Akun</span><span class="pill-chev">▾</span>';
+  chips.parentNode.insertBefore(pill,chips);
+  function sync(){
+    var active=chips.querySelector('[aria-pressed="true"],.active');
+    var name=document.getElementById('acctPillName');
+    if(name) name.textContent=active?active.textContent.trim():'Pilih akun';
+    chips.querySelectorAll('button').forEach(function(b){
+      if(/tambah akun/i.test(b.textContent)) b.textContent='+';
+    });
+  }
+  pill.addEventListener('click',function(){
+    var open=chips.classList.toggle('open');
+    pill.classList.toggle('open',open);
+    if(actions) actions.classList.toggle('open',open && !actions.hidden);
+  });
+  chips.addEventListener('click',function(e){
+    if(e.target.closest('button')) setTimeout(function(){sync();chips.classList.remove('open');pill.classList.remove('open');if(actions)actions.classList.remove('open');},50);
+  });
+  new MutationObserver(sync).observe(chips,{childList:true,subtree:true,attributes:true});
+  sync();
+})();
+</script>
+
+<script>
+(function(){
+  document.querySelectorAll('.ws-head').forEach(function(h){
+    if(h.querySelector('.mac-dots')) return;
+    var d=document.createElement('span');
+    d.className='mac-dots'; d.setAttribute('aria-hidden','true');
+    d.innerHTML='<i class="r"></i><i class="y"></i><i class="g"></i>';
+    h.insertBefore(d,h.firstChild);
+  });
+})();
+</script>
+
+<script>
+(function(){
+  document.querySelectorAll('.panel.workspace').forEach(function(w){
+    var head=w.querySelector('.ws-head'), bar=w.querySelector('.ws-bar');
+    if(head&&bar&&bar.parentNode!==head) head.appendChild(bar);
+  });
+})();
+</script>
+
+<script>
+(function(){
+  var chips=document.getElementById('chips'), actions=document.getElementById('acctActions');
+  if(chips&&actions) chips.appendChild(actions);
+})();
+</script>
+
+<script>
+(function(){
+  var services=['muse','claude','chatgpt','gemini','gmail'];
+  var applying=false;
+  document.querySelectorAll('button[data-service]').forEach(function(card){
+    card.addEventListener('click',function(){
+      var id=card.getAttribute('data-service');
+      if(services.indexOf(id)>=0 && location.hash!=='#/'+id){
+        history.pushState(null,'','#/'+id);
+      }
+    });
+  });
+  document.querySelectorAll('[data-back]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      if(location.hash) history.pushState(null,'',location.pathname);
+    });
+  });
+  function applyHash(){
+    var m=location.hash.match(/^#\/(muse|claude|chatgpt|gemini|gmail)$/);
+    if(!m||applying) return;
+    var card=document.querySelector('button[data-service="'+m[1]+'"]');
+    if(card){ applying=true; card.click(); applying=false; }
+  }
+  window.addEventListener('hashchange',applyHash);
+  window.addEventListener('popstate',function(){
+    if(!location.hash){
+      var back=document.querySelector('[data-back]');
+      var launcher=document.getElementById('viewLauncher');
+      if(back&&launcher&&launcher.hidden) back.click();
+    } else applyHash();
+  });
+  setTimeout(applyHash,600);
+})();
+</script>
+
+<script>
+(function(){
+  document.querySelectorAll('button[data-service],[data-back]').forEach(function(el){
+    el.addEventListener('click',function(){ setTimeout(function(){window.scrollTo({top:0,behavior:'instant'});},60); });
+  });
+})();
+</script>
+
+<script>
+(function(){
+  var steps=['google','code','password'];
+  function mark(){
+    var lis=document.querySelectorAll('#authSteps li');
+    var on=-1;
+    lis.forEach(function(li,i){ if(li.classList.contains('on')) on=i; });
+    lis.forEach(function(li,i){ li.classList.toggle('done',on>=0&&i<on); });
+  }
+  var ol=document.getElementById('authSteps');
+  if(ol){ new MutationObserver(mark).observe(ol,{subtree:true,attributes:true,attributeFilter:['class']}); mark(); }
+})();
+</script>
+
+<script>
+(function(){
+  var labels={google:'GOOGLE',code:'KODE',password:'PASSWORD'};
+  var lis=document.querySelectorAll('#authSteps li');
+  lis.forEach(function(li,i){
+    if(li.querySelector('.dot')) return;
+    li.innerHTML='<span class="dot">'+(i+1)+'</span><span class="lbl">'+labels[li.dataset.step]+'</span>';
+  });
+  function mark(){
+    var on=-1;
+    lis.forEach(function(li,i){ if(li.classList.contains('on')) on=i; });
+    lis.forEach(function(li,i){
+      var done=on>=0&&i<on;
+      li.classList.toggle('done',done);
+      var dot=li.querySelector('.dot');
+      if(dot) dot.textContent=done?'✓':String(i+1);
+    });
+    var ol=document.getElementById('authSteps');
+    if(ol) ol.setAttribute('data-progress',String(Math.max(on,0)));
+  }
+  var ol=document.getElementById('authSteps');
+  if(ol){ new MutationObserver(mark).observe(ol,{subtree:true,attributes:true,attributeFilter:['class']}); mark(); }
+})();
+</script>
+
+<script>
+(function(){
+  var card=document.querySelector('.auth-card');
+  var ol=document.getElementById('authSteps');
+  if(!card||!ol||document.querySelector('.auth-progress')) return;
+  var bar=document.createElement('div'); bar.className='auth-progress'; bar.innerHTML='<i></i>';
+  ol.after(bar);
+  var count=document.createElement('div'); count.className='auth-count';
+  var title=document.getElementById('authTitle');
+  if(title) title.after(count);
+  function sync(){
+    var lis=ol.querySelectorAll('li'); var on=0;
+    lis.forEach(function(li,i){ if(li.classList.contains('on')) on=i; });
+    bar.querySelector('i').style.width=((on+1)/3*100)+'%';
+    count.textContent=(on+1)+' / 3';
+  }
+  new MutationObserver(sync).observe(ol,{subtree:true,attributes:true,attributeFilter:['class']});
+  sync();
+})();
+</script>
+
+<script>
+(function(){
+  var card=document.querySelector('.auth-card');
+  if(!card||card.querySelector('.auth-neura-cat')) return;
+  var d=document.createElement('div');
+  d.className='auth-neura-cat';
+  d.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l2.5 2A8 8 0 0 1 12 6a8 8 0 0 1 5.5 1L20 5l-.6 4.2A8 8 0 1 1 4.6 9.2L4 5z"/><circle cx="9" cy="13" r=".6" fill="currentColor"/><circle cx="15" cy="13" r=".6" fill="currentColor"/><path d="M10.5 16.5c.5.4 2.5.4 3 0"/></svg><div><b>NEURA</b><br><span>LOKER AKUN PRIBADI</span></div>';
+  card.prepend(d);
+})();
+</script>
+</body>
+</html>
