@@ -992,6 +992,334 @@ footer {
 }
 body.lite-mode .bg, body.lite-mode .orbit, body.lite-mode .launch-hero::before,
 body.lite-mode .launch-hero::after, body.lite-mode .hero-emblem { animation: none; }
+
+
+/* =============================================================
+   21ST-CRAFT PREMIUM LAYER  ·  NEURA VAULT
+   Spotlight · border beam · shimmer · magnetic · gradient text ·
+   glass shine · staggered reveal · three cinematic auth scenes.
+   Paint only: no application state, values or handlers are touched.
+   ============================================================= */
+
+@property --beam { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+
+/* ---------------------------------------------- Reusable primitives */
+.fx-spot {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%),
+              rgba(var(--gold-rgb), .2), transparent 62%);
+  opacity: 0; transition: opacity .35s ease;
+}
+.fx-beam {
+  position: absolute; inset: 0; z-index: 6; border-radius: inherit; padding: 1px;
+  pointer-events: none; opacity: 0;
+  background: conic-gradient(from var(--beam), transparent 0 52%,
+              rgba(var(--gold-rgb), .18) 62%, rgba(245, 224, 176, .95) 72%,
+              rgba(var(--gold-rgb), .22) 80%, transparent 88% 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  transition: opacity .4s ease; animation: beamSpin 4.5s linear infinite;
+}
+.fx-wipe {
+  position: absolute; inset: 0; z-index: 7; pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgba(245, 224, 176, .17) 48%,
+              rgba(255, 255, 255, .05) 53%, transparent 70%);
+  transform: translateX(-120%);
+}
+.auth-card > * { position: relative; z-index: 2; }
+.auth-card > .fx-spot { z-index: 1; }
+.auth-card > .fx-beam { z-index: 6; }
+.auth-card > .fx-wipe { z-index: 7; }
+.auth-card:hover > .fx-spot, .auth-card:focus-within > .fx-spot,
+.auth-card:hover > .fx-beam, .auth-card:focus-within > .fx-beam { opacity: 1; }
+.auth-card.is-transitioning > .fx-wipe { animation: cardWipe .78s var(--ease); }
+@keyframes beamSpin { to { --beam: 360deg; } }
+@keyframes cardWipe { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
+
+/* Magnetic translate composes with the existing transform, never replaces it. */
+.magnetic { translate: var(--mag-x, 0px) var(--mag-y, 0px); transition: translate .28s var(--ease); }
+
+/* Cursor-following spotlight on the service cards reuses their existing sheen. */
+.svc-card::after {
+  background:
+    radial-gradient(420px circle at var(--mx, 18%) var(--my, -10%),
+                    rgba(var(--gold-rgb), .3), transparent 62%),
+    linear-gradient(112deg, transparent 36%, rgba(255, 255, 255, .09) 50%, transparent 64%);
+}
+/* Spotlight on every button via its free ::before slot. */
+.modal-btn::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(130px circle at var(--mx, 50%) var(--my, 50%),
+              rgba(255, 255, 255, .38), transparent 72%);
+  opacity: 0; transition: opacity .3s ease;
+}
+.modal-btn:hover::before { opacity: 1; }
+.modal-btn.primary::before { background: radial-gradient(130px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .6), transparent 72%); }
+
+/* Animated gradient text micro-component. */
+.grad-text, .scene-index, .auth-count, .otp-foot {
+  background: linear-gradient(100deg, rgba(245, 224, 176, .55), #fff6df 45%, var(--gold) 70%, rgba(245, 224, 176, .55));
+  background-size: 220% 100%; -webkit-background-clip: text; background-clip: text;
+  color: transparent; animation: gradFlow 6s linear infinite;
+}
+@keyframes gradFlow { to { background-position: 220% 0; } }
+
+/* -------------------------------------------------- Vault scene shell */
+.auth-scene {
+  position: relative; isolation: isolate; overflow: hidden;
+  margin: 2px -4px 0; padding: 17px 16px 16px;
+  border: 1px solid rgba(var(--gold-rgb), .18); border-radius: 18px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .052), rgba(255, 255, 255, .012));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 18px 42px rgba(0, 0, 0, .32);
+}
+.auth-scene > * { position: relative; z-index: 2; }
+.auth-scene > .scene-bg { z-index: 0; }
+.scene-bg { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.scene-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.scene-index {
+  font-family: "JetBrains Mono", monospace; font-size: 9px; font-weight: 600;
+  letter-spacing: .28em; line-height: 1.4;
+}
+.scene-sigil {
+  flex: 0 0 auto; display: grid; place-items: center;
+  width: 42px; height: 42px; border-radius: 14px;
+  border: 1px solid rgba(var(--gold-rgb), .32);
+  background: radial-gradient(circle at 50% 30%, rgba(var(--gold-rgb), .18), rgba(0, 0, 0, .35));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 8px 22px rgba(0, 0, 0, .35);
+}
+.scene-sigil svg { width: 23px; height: 23px; }
+.auth-scene .auth-note { margin-bottom: 14px; }
+.auth-scene .modal-btn { min-height: 46px; }
+.auth-scene .modal-label { margin-top: 14px; }
+.auth-scene .modal-btn + .modal-btn { margin-top: 12px; }
+
+/* Staggered reveal inside every scene. */
+.auth-scene:not([hidden]) > * { animation: sceneChild .55s var(--ease) backwards; }
+.auth-scene:not([hidden]) > *:nth-child(2) { animation-delay: .07s; }
+.auth-scene:not([hidden]) > *:nth-child(3) { animation-delay: .13s; }
+.auth-scene:not([hidden]) > *:nth-child(4) { animation-delay: .19s; }
+.auth-scene:not([hidden]) > *:nth-child(5) { animation-delay: .25s; }
+.auth-scene:not([hidden]) > *:nth-child(6) { animation-delay: .31s; }
+@keyframes sceneChild { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* ------------------------------------------- Scene 01 · GOOGLE / aurora */
+.auth-scene--google { border-color: rgba(var(--gold-rgb), .34); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 18px 50px rgba(0, 0, 0, .38), 0 0 46px rgba(var(--gold-rgb), .1); }
+.auth-scene--google .scene-bg {
+  background:
+    radial-gradient(110% 90% at 8% -12%, rgba(79, 195, 184, .2), transparent 62%),
+    radial-gradient(100% 80% at 96% 8%, rgba(var(--gold-rgb), .22), transparent 64%),
+    linear-gradient(160deg, rgba(18, 22, 34, .94), rgba(9, 11, 18, .96));
+}
+.auth-scene--google .aurora {
+  position: absolute; border-radius: 50%; filter: blur(22px);
+  animation: auroraDrift 9s ease-in-out infinite alternate;
+}
+.auth-scene--google .a1 { width: 168px; height: 120px; top: -52px; left: -34px; background: radial-gradient(circle, rgba(79, 195, 184, .48), transparent 70%); }
+.auth-scene--google .a2 { width: 190px; height: 130px; top: -42px; right: -50px; background: radial-gradient(circle, rgba(var(--gold-rgb), .42), transparent 70%); animation-delay: -3s; }
+.auth-scene--google .a3 { width: 150px; height: 90px; bottom: -46px; left: 34%; background: radial-gradient(circle, rgba(120, 130, 220, .28), transparent 70%); animation-delay: -6s; }
+.auth-scene--google .scene-grid {
+  position: absolute; inset: 0; opacity: .26;
+  background-image: linear-gradient(rgba(var(--gold-rgb), .1) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--gold-rgb), .1) 1px, transparent 1px);
+  background-size: 30px 30px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000, transparent 78%);
+  mask-image: radial-gradient(ellipse at 50% 30%, #000, transparent 78%);
+}
+.auth-scene--google .scene-sigil { border-color: rgba(120, 200, 190, .42); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 0 26px rgba(79, 195, 184, .22); }
+.auth-scene--google .scene-sigil svg { width: 25px; height: 25px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .5)); animation: sigilFloat 5s ease-in-out infinite; }
+@keyframes auroraDrift { from { transform: translate3d(-8px, 4px, 0) scale(.94); opacity: .55; } to { transform: translate3d(14px, -8px, 0) scale(1.12); opacity: .9; } }
+@keyframes sigilFloat { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-3px) rotate(2deg); } }
+#authGoogleBtn {
+  box-shadow: 0 14px 34px rgba(var(--gold-rgb), .3), inset 0 1px 0 rgba(255, 255, 255, .45);
+  animation: googleBtnGlow 3.6s ease-in-out infinite;
+}
+@keyframes googleBtnGlow { 0%, 100% { box-shadow: 0 14px 34px rgba(var(--gold-rgb), .3), inset 0 1px 0 rgba(255, 255, 255, .45); } 50% { box-shadow: 0 16px 44px rgba(var(--gold-rgb), .5), 0 0 26px rgba(79, 195, 184, .2), inset 0 1px 0 rgba(255, 255, 255, .6); } }
+
+/* --------------------------------------------- Scene 02 · CODE / OTP lab */
+.auth-scene--code { border-color: rgba(110, 226, 216, .26); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 18px 42px rgba(0, 0, 0, .36), 0 0 40px rgba(70, 200, 195, .08); }
+.auth-scene--code .scene-bg {
+  background:
+    radial-gradient(100% 80% at 50% -10%, rgba(70, 200, 195, .18), transparent 62%),
+    radial-gradient(80% 70% at 100% 100%, rgba(var(--gold-rgb), .12), transparent 66%),
+    linear-gradient(160deg, rgba(10, 24, 28, .92), rgba(8, 10, 17, .96));
+}
+.auth-scene--code .code-grid {
+  position: absolute; inset: 0; opacity: .3;
+  background-image: linear-gradient(rgba(110, 226, 216, .1) 1px, transparent 1px), linear-gradient(90deg, rgba(110, 226, 216, .1) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.auth-scene--code .scan {
+  position: absolute; left: 0; right: 0; height: 60px; top: -60px;
+  background: linear-gradient(180deg, transparent, rgba(110, 226, 216, .12), transparent);
+  animation: scanDown 4.6s linear infinite;
+}
+.auth-scene--code .code-halo {
+  position: absolute; width: 220px; height: 220px; left: 50%; top: 50%;
+  transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle, rgba(110, 226, 216, .1), transparent 66%);
+  animation: haloBreathe 5s ease-in-out infinite alternate;
+}
+@keyframes scanDown { to { top: 110%; } }
+@keyframes haloBreathe { to { transform: translate(-50%, -50%) scale(1.22); opacity: .5; } }
+.auth-scene--code .scene-index { background-image: linear-gradient(100deg, rgba(110, 226, 216, .6), #d6fffa 45%, var(--gold) 80%, rgba(110, 226, 216, .6)); }
+.auth-scene--code .scene-sigil { border-color: rgba(110, 226, 216, .45); background: radial-gradient(circle at 50% 30%, rgba(110, 226, 216, .22), rgba(0, 0, 0, .35)); box-shadow: 0 0 26px rgba(70, 200, 195, .2); }
+.auth-scene--code .scene-sigil svg { color: #8ff0e6; filter: drop-shadow(0 0 10px rgba(110, 226, 216, .6)); }
+
+/* Premium six-digit OTP strip. The real single input sits above the boxes. */
+.otp-stage {
+  --cell: 44px; --gap: 9px; --pitch: calc(var(--cell) + var(--gap));
+  position: relative; height: 62px; margin: 0 auto;
+  width: calc(6 * var(--cell) + 5 * var(--gap)); max-width: 100%;
+}
+.otp-cells { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, var(--cell)); gap: var(--gap); }
+.otp-cells i {
+  position: relative; border-radius: 12px;
+  border: 1px solid rgba(110, 226, 216, .3);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .07), rgba(0, 0, 0, .42));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), inset 0 -10px 20px rgba(0, 0, 0, .35);
+  transition: transform .3s var(--ease), border-color .3s, box-shadow .3s, background .3s;
+}
+.otp-cells i::before {
+  content: ""; position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%);
+  width: 14px; height: 2px; border-radius: 2px; background: rgba(110, 226, 216, .2); transition: all .3s;
+}
+.otp-cells i[data-on] {
+  transform: translateY(-3px); border-color: rgba(var(--gold-rgb), .8);
+  background: linear-gradient(160deg, rgba(var(--gold-rgb), .18), rgba(0, 0, 0, .4));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 10px 26px rgba(0, 0, 0, .4), 0 0 22px rgba(var(--gold-rgb), .24);
+}
+.otp-cells i[data-on]::before { background: var(--gold-hi); box-shadow: 0 0 10px var(--gold); }
+.otp-stage:focus-within .otp-cells i { border-color: rgba(110, 226, 216, .62); }
+.otp-stage:focus-within .otp-cells i:first-child { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 0 24px rgba(70, 200, 195, .24); }
+#authCodeInput {
+  position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%;
+  padding: 0 0 0 calc((var(--cell) - .6em) / 2);
+  border: 0; border-radius: 12px; background: transparent; overflow: hidden;
+  color: var(--gold-hi); font-family: "JetBrains Mono", monospace;
+  font-size: 26px; font-weight: 700; letter-spacing: calc(var(--pitch) - .6em);
+  text-align: left; caret-color: #8ff0e6; text-shadow: 0 0 16px rgba(var(--gold-rgb), .6);
+}
+#authCodeInput::placeholder { color: rgba(110, 226, 216, .26); text-shadow: none; }
+#authCodeInput:hover, #authCodeInput:focus { outline: none; border: 0; background: transparent; box-shadow: none; }
+.otp-foot {
+  display: flex; justify-content: space-between; gap: 10px; margin-top: 9px;
+  font-family: "JetBrains Mono", monospace; font-size: 8.5px; letter-spacing: .2em; opacity: .8;
+}
+.otp-foot + .modal-btn { margin-top: 12px; }
+
+/* --------------------------------------- Scene 03 · PASSWORD / cipher vault */
+.auth-scene--password { border-color: rgba(168, 140, 232, .28); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 18px 48px rgba(0, 0, 0, .4), 0 0 46px rgba(150, 120, 220, .1); }
+.auth-scene--password .scene-bg {
+  background:
+    radial-gradient(100% 84% at 88% -14%, rgba(var(--gold-rgb), .2), transparent 62%),
+    radial-gradient(90% 80% at 4% 20%, rgba(150, 120, 220, .2), transparent 64%),
+    linear-gradient(160deg, rgba(22, 18, 36, .94), rgba(9, 10, 17, .96));
+}
+.auth-scene--password .aurora { position: absolute; border-radius: 50%; filter: blur(24px); animation: auroraDrift 10s ease-in-out infinite alternate; }
+.auth-scene--password .a1 { width: 180px; height: 130px; top: -46px; right: -40px; background: radial-gradient(circle, rgba(var(--gold-rgb), .42), transparent 70%); }
+.auth-scene--password .a2 { width: 170px; height: 120px; bottom: -50px; left: -30px; background: radial-gradient(circle, rgba(150, 120, 220, .36), transparent 70%); animation-delay: -4s; }
+.auth-scene--password .lock-ring {
+  position: absolute; width: 200px; height: 200px; left: 50%; top: 50%;
+  transform: translate(-50%, -50%); border-radius: 50%;
+  border: 1px solid rgba(var(--gold-rgb), .16);
+  box-shadow: inset 0 0 60px rgba(var(--gold-rgb), .05);
+  animation: lockRing 12s linear infinite;
+}
+@keyframes lockRing { 50% { transform: translate(-50%, -50%) scale(1.12) rotate(180deg); } }
+.auth-scene--password .scene-index { background-image: linear-gradient(100deg, rgba(190, 165, 240, .6), #f2e9ff 45%, var(--gold) 80%, rgba(190, 165, 240, .6)); }
+.auth-scene--password .scene-sigil { border-color: rgba(var(--gold-rgb), .5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 0 28px rgba(var(--gold-rgb), .25); }
+.auth-scene--password .scene-sigil svg { color: var(--gold-hi); filter: drop-shadow(0 0 10px rgba(var(--gold-rgb), .5)); animation: sigilFloat 4.4s ease-in-out infinite; }
+.pw-stage { position: relative; }
+.auth-scene--password .pw-stage #authPwInput { padding: 15px 16px 15px 52px; }
+.pw-lock {
+  position: absolute; z-index: 4; left: 16px; top: 50%; transform: translateY(-50%);
+  width: 22px; height: 22px; color: var(--gold); pointer-events: none;
+  filter: drop-shadow(0 0 8px rgba(var(--gold-rgb), .5)); transition: color .3s, filter .3s;
+}
+.pw-lock svg { width: 100%; height: 100%; }
+.pw-lock .shackle { transform-origin: 15px 10px; transition: transform .5s var(--ease); }
+.pw-stage:focus-within .pw-lock { color: var(--gold-hi); filter: drop-shadow(0 0 14px rgba(var(--gold-rgb), .85)); }
+.pw-stage:focus-within .pw-lock .shackle { transform: translateX(3.5px) rotate(22deg); }
+.pw-meter { position: absolute; left: 16px; right: 16px; bottom: 5px; display: flex; gap: 4px; pointer-events: none; }
+.pw-meter i { flex: 1; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .09); transition: background .4s, box-shadow .4s; }
+.pw-stage[data-strength="1"] .pw-meter i:nth-child(1) { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+.pw-stage[data-strength="2"] .pw-meter i:nth-child(-n+2) { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+.pw-stage[data-strength="3"] .pw-meter i { background: #8fe0a8; box-shadow: 0 0 10px #8fe0a8; }
+.auth-scene--password #authPwConfirmWrap { margin-top: 2px; }
+.auth-scene--password #authPwConfirmWrap .modal-label { margin-top: 12px; }
+#authPwConfirmWrap + .modal-btn { margin-top: 12px; }
+
+/* -------------------------------- Cinematic transitions between steps */
+#authStepGoogle:not([hidden]) { animation: sceneGoogleIn .72s var(--ease) both; }
+#authStepCode:not([hidden]) { animation: sceneCodeIn .68s var(--ease) both; }
+#authStepPassword:not([hidden]) { animation: scenePwIn .76s var(--ease) both; }
+@keyframes sceneGoogleIn {
+  from { opacity: 0; transform: translateY(16px) scale(.97); filter: blur(6px); }
+  60% { filter: blur(0); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes sceneCodeIn {
+  0% { opacity: 0; transform: translateX(-18px) skewX(-2deg); clip-path: inset(0 100% 0 0); filter: brightness(1.7); }
+  55% { opacity: 1; clip-path: inset(0 0 0 0); filter: brightness(1.2); }
+  100% { opacity: 1; transform: none; clip-path: inset(0 0 0 0); filter: none; }
+}
+@keyframes scenePwIn {
+  0% { opacity: 0; transform: perspective(700px) rotateX(-12deg) translateY(18px) scale(.96); filter: blur(5px) brightness(1.4); }
+  60% { filter: blur(0) brightness(1.1); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+
+/* ------------------------------------------ Stepper: alive and distinct */
+.auth-steps { margin-top: 24px; }
+.auth-steps::after {
+  background-size: 200% 100%; animation: beamFlow 2.6s linear infinite;
+}
+@keyframes beamFlow { to { background-position: 200% 0; } }
+.auth-steps li { transition: transform .4s var(--ease), color .4s; }
+.auth-steps li:hover { transform: translateY(-2px); }
+.auth-steps li .dot { --accent: 216, 184, 120; }
+.auth-steps li[data-step="code"] .dot { --accent: 110, 226, 216; }
+.auth-steps li[data-step="password"] .dot { --accent: 190, 165, 240; }
+.auth-steps li .dot {
+  background: radial-gradient(circle at 50% 28%, rgba(var(--accent), .18), transparent 70%),
+              linear-gradient(165deg, #262a42, #141622);
+}
+.auth-steps li .dot::before {
+  content: ""; position: absolute; inset: -2px; border-radius: 50%; padding: 1.5px;
+  background: conic-gradient(from var(--beam), transparent 0 55%, rgba(var(--accent), .95) 74%, #fff 80%, transparent 90%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity .4s; animation: beamSpin 3.2s linear infinite;
+}
+.auth-steps li.on .dot::before, .auth-steps li:hover .dot::before { opacity: 1; }
+.auth-steps li.on .dot {
+  color: #1a1206; background: linear-gradient(150deg, #fff0c6, var(--gold) 55%, #a47f3d);
+  border-color: #fff0c6;
+}
+.auth-steps li[data-step="code"].on .dot { background: linear-gradient(150deg, #ddfffb, #7fe4dc 55%, #3a9d96); border-color: #ddfffb; color: #06221f; }
+.auth-steps li[data-step="password"].on .dot { background: linear-gradient(150deg, #f3eaff, #c3a6f0 55%, #7f66b4); border-color: #f3eaff; color: #1d1233; }
+.auth-steps li.on .lbl { text-shadow: 0 0 18px rgba(var(--gold-rgb), .5); }
+.auth-steps li.done .dot { animation: doneSeal .6s var(--ease) both; }
+@keyframes doneSeal { 0% { transform: scale(.9); } 55% { transform: scale(1.2); } 100% { transform: scale(1); } }
+.auth-card[data-step="google"] .auth-card-glow { --aurora: var(--gold-rgb); }
+.auth-card[data-step="code"]::before { background: radial-gradient(46% 50% at 50% 0%, rgba(70, 200, 195, .24), transparent 72%); }
+.auth-card[data-step="password"]::before { background: radial-gradient(46% 50% at 50% 0%, rgba(168, 140, 232, .22), transparent 72%); }
+
+/* ---------------------------------------------------------- Responsive */
+@media (max-width: 640px) {
+  .otp-stage { --cell: 40px; --gap: 6px; }
+  #authCodeInput { font-size: 24px; }
+  .auth-scene { padding: 15px 13px 14px; }
+  .scene-sigil { width: 38px; height: 38px; border-radius: 12px; }
+  .auth-steps li:hover { transform: none; }
+}
+
+/* ------------------------------------------------- Reduced motion / lite */
+@media (prefers-reduced-motion: reduce) {
+  .fx-beam, .fx-wipe, .aurora, .scan, .code-halo, .lock-ring, .scene-sigil svg,
+  .scene-index, .auth-count, .otp-foot, .auth-steps::after, #authGoogleBtn { animation: none !important; }
+}
+body.lite-mode .fx-beam, body.lite-mode .fx-wipe, body.lite-mode .aurora,
+body.lite-mode .scan, body.lite-mode .code-halo, body.lite-mode .lock-ring { animation: none; }
 </style>
 </head>
 <body>
@@ -1310,29 +1638,54 @@ body.lite-mode .launch-hero::after, body.lite-mode .hero-emblem { animation: non
       <li data-step="password">3 · PASSWORD</li>
     </ol>
 
-    <div class="auth-step" id="authStepGoogle">
+    <!-- STEP 01 — aurora glass gate -->
+    <div class="auth-step auth-scene auth-scene--google" id="authStepGoogle">
+      <div class="scene-bg" aria-hidden="true"><i class="aurora a1"></i><i class="aurora a2"></i><i class="aurora a3"></i><i class="scene-grid"></i></div>
+      <div class="scene-head" aria-hidden="true">
+        <span class="scene-index">01 · OAUTH GATE</span>
+        <span class="scene-sigil scene-sigil--google"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span>
+      </div>
       <p class="auth-note">Langkah 1 dari 3. Masuk dengan akun Google pemilik loker ini. Akun Google lain akan ditolak.</p>
       <button class="modal-btn primary auth-wide" id="authGoogleBtn" type="button">Login dengan Google</button>
-      <p class="auth-note" id="authGoogleNote" hidden style="margin-top:12px">Login Google belum dikonfigurasi di server.</p>
+      <p class="auth-note" id="authGoogleNote" hidden>Login Google belum dikonfigurasi di server.</p>
     </div>
 
-    <div class="auth-step" id="authStepCode" hidden>
+    <!-- STEP 02 — OTP cipher lab -->
+    <div class="auth-step auth-scene auth-scene--code" id="authStepCode" hidden>
+      <div class="scene-bg" aria-hidden="true"><i class="code-grid"></i><i class="code-halo"></i><i class="scan"></i></div>
+      <div class="scene-head" aria-hidden="true">
+        <span class="scene-index">02 · OTP CHANNEL</span>
+        <span class="scene-sigil scene-sigil--code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3z"/><path d="m10 13 4.5-4.5"/></svg></span>
+      </div>
       <p class="auth-note">Langkah 2 dari 3. Kode 6 digit dikirim ke Telegram pemilik. Kode berlaku 10 menit.</p>
       <button class="modal-btn ghost auth-wide" id="authCodeSendBtn" type="button">Kirim kode ke Telegram</button>
-      <label class="modal-label" for="authCodeInput" style="margin-top:16px">KODE 6 DIGIT</label>
-      <input class="modal-input auth-code" id="authCodeInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
-      <button class="modal-btn primary auth-wide" id="authCodeVerifyBtn" type="button" style="margin-top:12px">Verifikasi kode</button>
+      <label class="modal-label" for="authCodeInput">KODE 6 DIGIT</label>
+      <div class="otp-stage">
+        <div class="otp-cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <input class="modal-input auth-code" id="authCodeInput" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+      </div>
+      <div class="otp-foot" aria-hidden="true"><span>TELEGRAM · 10 MENIT</span><span class="otp-count">0 / 6</span></div>
+      <button class="modal-btn primary auth-wide" id="authCodeVerifyBtn" type="button">Verifikasi kode</button>
     </div>
 
-    <div class="auth-step" id="authStepPassword" hidden>
+    <!-- STEP 03 — cipher vault -->
+    <div class="auth-step auth-scene auth-scene--password" id="authStepPassword" hidden>
+      <div class="scene-bg" aria-hidden="true"><i class="aurora a1"></i><i class="aurora a2"></i><i class="lock-ring"></i></div>
+      <div class="scene-head" aria-hidden="true">
+        <span class="scene-index">03 · CIPHER VAULT</span>
+        <span class="scene-sigil scene-sigil--pw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="shackle" d="M8 10V7a4 4 0 0 1 8 0v3"/><rect x="5" y="10" width="14" height="10" rx="2.5"/><circle cx="12" cy="15" r="1" fill="currentColor" stroke="none"/></svg></span>
+      </div>
       <p class="auth-note" id="authPwNote">Langkah 3 dari 3. Masukkan password loker untuk membuka akun dan sesi yang tersimpan di server.</p>
-      <label class="modal-label" for="authPwInput">PASSWORD LOKER</label>
-      <input class="modal-input" id="authPwInput" type="password" autocomplete="current-password">
+      <div class="pw-stage" data-strength="0">
+        <span class="pw-lock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="shackle" d="M8 10V7a4 4 0 0 1 8 0v3"/><rect x="5" y="10" width="14" height="10" rx="2.5"/><circle cx="12" cy="15" r="1" fill="currentColor" stroke="none"/></svg></span>
+        <input class="modal-input" id="authPwInput" type="password" autocomplete="current-password">
+        <span class="pw-meter" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
       <div id="authPwConfirmWrap" hidden>
-        <label class="modal-label" for="authPwConfirm" style="margin-top:12px">ULANGI PASSWORD</label>
+        <label class="modal-label" for="authPwConfirm">ULANGI PASSWORD</label>
         <input class="modal-input" id="authPwConfirm" type="password" autocomplete="new-password">
       </div>
-      <button class="modal-btn primary auth-wide" id="authUnlockBtn" type="button" style="margin-top:12px">Buka loker</button>
+      <button class="modal-btn primary auth-wide" id="authUnlockBtn" type="button">Buka loker</button>
     </div>
 
     <p class="auth-info" id="authInfo" role="status"></p>
@@ -3528,6 +3881,90 @@ document.addEventListener("webkitfullscreenchange", syncFsButtons);
   d.className='auth-neura-cat';
   d.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5l2.5 2A8 8 0 0 1 12 6a8 8 0 0 1 5.5 1L20 5l-.6 4.2A8 8 0 1 1 4.6 9.2L4 5z"/><circle cx="9" cy="13" r=".6" fill="currentColor"/><circle cx="15" cy="13" r=".6" fill="currentColor"/><path d="M10.5 16.5c.5.4 2.5.4 3 0"/></svg><div><b>NEURA</b><br><span>LOKER AKUN PRIBADI</span></div>';
   card.prepend(d);
+})();
+</script>
+<script>
+/* NEURA visual-only layer: pointer spotlight, magnetic pull, digit/lock
+   indicators and step theming. Writes no values and calls no app handler. */
+(function () {
+  var q = function (s, r) { return (r || document).querySelector(s); };
+  var qa = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  var card = q('.auth-card');
+  if (card && !q(':scope > .fx-spot', card)) {
+    ['fx-spot', 'fx-beam', 'fx-wipe'].forEach(function (c) {
+      var el = document.createElement('span');
+      el.className = c; el.setAttribute('aria-hidden', 'true');
+      card.appendChild(el);
+    });
+  }
+
+  qa('.svc-card, .auth-card, .tile, .modal-btn, .chip-add').forEach(function (el) {
+    el.addEventListener('pointermove', function (e) {
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      el.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
+      el.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
+      if (el.matches('.modal-btn, .chip-add')) {
+        var dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+        var dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+        el.style.setProperty('--mag-x', (dx * 5).toFixed(1) + 'px');
+        el.style.setProperty('--mag-y', (dy * 3.5).toFixed(1) + 'px');
+      }
+    });
+    el.addEventListener('pointerleave', function () {
+      el.style.removeProperty('--mx'); el.style.removeProperty('--my');
+      el.style.setProperty('--mag-x', '0px'); el.style.setProperty('--mag-y', '0px');
+    });
+  });
+
+  var otp = document.getElementById('authCodeInput');
+  var otpStage = otp && otp.closest('.otp-stage');
+  if (otp && otpStage) {
+    var cells = qa('.otp-cells i', otpStage);
+    var counter = q('.otp-count', otpStage.parentNode);
+    function syncOtp() {
+      var v = otp.value.replace(/\D/g, '').slice(0, 6);
+      cells.forEach(function (c, i) {
+        if (i < v.length) c.setAttribute('data-on', ''); else c.removeAttribute('data-on');
+      });
+      if (counter) counter.textContent = v.length + ' / 6';
+    }
+    otp.addEventListener('input', syncOtp);
+    otp.addEventListener('focus', syncOtp);
+    syncOtp();
+  }
+
+  var pw = document.getElementById('authPwInput');
+  var pwStage = pw && pw.closest('.pw-stage');
+  if (pw && pwStage) {
+    function syncPw() {
+      var n = pw.value.length;
+      pwStage.setAttribute('data-strength', n === 0 ? '0' : n < 8 ? '1' : n < 12 ? '2' : '3');
+    }
+    pw.addEventListener('input', syncPw);
+    syncPw();
+  }
+
+  var ol = document.getElementById('authSteps');
+  if (card && ol) {
+    var last = '';
+    function syncStep() {
+      var on = 0;
+      qa('li', ol).forEach(function (li, i) { if (li.classList.contains('on')) on = i; });
+      var step = ['google', 'code', 'password'][on] || 'google';
+      if (step === last) return;
+      last = step;
+      card.setAttribute('data-step', step);
+      card.classList.remove('is-transitioning');
+      void card.offsetWidth;
+      card.classList.add('is-transitioning');
+      clearTimeout(card.__wipeT);
+      card.__wipeT = setTimeout(function () { card.classList.remove('is-transitioning'); }, 820);
+    }
+    new MutationObserver(syncStep).observe(ol, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    syncStep();
+  }
 })();
 </script>
 </body>
